@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; connect-src https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="HTTPS, DNS y VPN protegen aspectos diferentes de una conexión. Aprende qué comprobar si aparece un aviso inesperado antes de introducir información.">
 <link rel="canonical" href="https://diezclaves.com/articulos/conexion/intermediario-malicioso-mitm.html">
@@ -25,6 +25,7 @@
 <link rel="manifest" href="/assets/manifest.webmanifest">
 <link rel="stylesheet" href="/assets/base.css">
 <script src="/assets/tema.js"></script>
+<script src="/assets/consentimiento.js"></script>
 <script src="/assets/region.js" defer></script>
 <title>Diez claves sobre ataques de intermediario · Diez Claves</title>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "Diez claves sobre ataques de intermediario", "description": "HTTPS, DNS y VPN protegen aspectos diferentes de una conexión. Aprende qué comprobar si aparece un aviso inesperado antes de introducir información.", "inLanguage": "es", "datePublished": "2026-11-12", "dateModified": "2026-11-12", "author": {"@type": "Organization", "name": "Diez Claves", "url": "https://diezclaves.com/"}, "publisher": {"@type": "Organization", "name": "Diez Claves", "logo": {"@type": "ImageObject", "url": "https://diezclaves.com/assets/icon-512.png"}}, "mainEntityOfPage": "https://diezclaves.com/articulos/conexion/intermediario-malicioso-mitm.html", "image": "https://diezclaves.com/assets/og/intermediario-malicioso-mitm.png"}, {"@type": "ItemList", "name": "Diez claves sobre ataques de intermediario", "numberOfItems": 10, "itemListOrder": "https://schema.org/ItemListOrderAscending", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Alguien intenta situarse en el trayecto"}, {"@type": "ListItem", "position": 2, "name": "Observar y modificar son capacidades distintas"}, {"@type": "ListItem", "position": 3, "name": "HTTPS protege la conexión con un destino"}, {"@type": "ListItem", "position": 4, "name": "Un aviso de certificado requiere comprobar"}, {"@type": "ListItem", "position": 5, "name": "Una red falsa no rompe todo cifrado"}, {"@type": "ListItem", "position": 6, "name": "DNS responde una pregunta diferente"}, {"@type": "ListItem", "position": 7, "name": "El dispositivo puede tener otro problema"}, {"@type": "ListItem", "position": 8, "name": "Una VPN cambia recorrido y confianza"}, {"@type": "ListItem", "position": 9, "name": "Contraseña y sesión no son equivalentes"}, {"@type": "ListItem", "position": 10, "name": "Verifica antes de entregar información"}]}]}</script>

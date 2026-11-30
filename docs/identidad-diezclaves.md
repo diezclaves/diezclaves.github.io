@@ -35,7 +35,7 @@ Versión 1 · 11 de noviembre de 2026 · Para generar artículos, revisar textos
 - **Qué no es:** no es un gestor de contraseñas, no guarda nada, no da soporte técnico ni asesoría legal, no sustituye a las fuentes oficiales.
 
 **Las tres promesas (no se negocian):**
-1. **Sin terceros.** Las páginas no cargan nada de fuera: ni analítica, ni fuentes, ni anuncios. Lo que escribes se queda en tu navegador.
+1. **Tus datos, tuyos.** Sin anuncios ni fuentes externas. La analítica (Google Tag Manager) solo se carga si la persona la acepta, y nunca en las herramientas. Lo que escribes se queda en tu navegador.
 2. **Para cualquiera.** Lenguaje llano, letra grande, accesible con teclado y lector de pantalla, en tema claro y oscuro.
 3. **Código a la vista.** Todo lo que hace la web se puede leer en su repositorio público.
 
@@ -144,12 +144,12 @@ Objetos que funcionan por tema: llave antigua (contraseñas), móvil visto de la
 - Descripción: la entradilla (120–155 caracteres), sin repetir el título.
 - Dirección: minúsculas, sin tildes ni ñ, con guiones: `/articulos/si-te-roban-el-movil.html`. Las guías por país: `/articulos/identidad-digital-[pais].html`.
 - Cada artículo enlaza a dos o tres más y a la herramienta que corresponda.
-- Sin analítica en la web: los datos salen de Search Console.
+- Analítica solo con consentimiento: Google Analytics vía Google Tag Manager (GTM-5J38TJNT) y Search Console.
 
 ## 8. Lo que no cambia aunque lo pida alguien
 
-- No se añaden scripts ni recursos de terceros a las páginas de herramientas, ni analítica a ninguna.
-- No se recogen datos: sin formularios, sin cuentas, sin cookies.
+- No se añaden scripts ni recursos de terceros a las páginas de herramientas. La analítica va en el resto de páginas, solo tras aceptar el aviso de cookies.
+- Sin formularios ni cuentas. Las únicas cookies son las de analítica, con consentimiento previo.
 - No se recomienda un producto sin la alternativa gratuita al lado cuando existe, ni se oculta que un enlace es de afiliación.
 - No se afirma nada sobre un trámite, un precio o una ley sin fuente oficial, y se fecha la revisión.
 - No se escribe para asustar.
