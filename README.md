@@ -11,7 +11,7 @@ Web: <https://diezclaves.com>
 - `articulos/`: artículos, en una carpeta por sección (`articulos/<seccion>/<slug>.html`). Ver `docs/estructura-articulos.md`.
 - `assets/`: estilos, diccionario, iconos e imagen para redes.
 
-Todo es HTML estático. Las páginas llevan una política de seguridad de contenido que impide cualquier conexión a terceros.
+Todo es HTML estático. Las páginas llevan una política de seguridad de contenido que solo permite, además del propio sitio, Google Tag Manager y Google Analytics, que se cargan únicamente si la persona acepta las cookies (`assets/consentimiento.js`). El generador y el medidor no cargan nada de terceros.
 
 ## Diccionario
 

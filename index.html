@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; connect-src https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Guías y herramientas gratuitas para proteger tus cuentas, cuidar tu privacidad y reconocer estafas. Seguridad digital en español, paso a paso.">
 <link rel="canonical" href="https://diezclaves.com/">
@@ -26,6 +26,7 @@
 <link rel="manifest" href="/assets/manifest.webmanifest">
 <link rel="stylesheet" href="/assets/base.css">
 <script src="/assets/tema.js"></script>
+<script src="/assets/consentimiento.js"></script>
 <script src="/assets/region.js" defer></script>
 <title>Diez Claves · Seguridad digital en español</title>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"Diez Claves","url":"https://diezclaves.com/","inLanguage":"es","description":"Guías y herramientas gratuitas de seguridad digital en español."},{"@type":"Organization","name":"Diez Claves","url":"https://diezclaves.com/","logo":"https://diezclaves.com/assets/icon-512.png","parentOrganization":{"@type":"Organization","name":"Gofio Design","url":"https://gofiodesign.eu"}}]}</script>
@@ -270,7 +271,7 @@ main.contenido:focus{outline:none}
   <section class="slab" aria-labelledby="h-como">
     <h2 id="h-como">Cómo trabajamos</h2>
     <dl>
-      <div><dt>Sin terceros</dt><dd>No usamos servicios externos para medir tus visitas ni mostrar anuncios. Las contraseñas que generas o compruebas se quedan en tu navegador.</dd></div>
+      <div><dt>Tus datos, tuyos</dt><dd>Sin anuncios ni registro. Solo medimos las visitas si nos das permiso, y las herramientas no cargan nada de fuera: las contraseñas que generas o compruebas se quedan en tu navegador.</dd></div>
       <div><dt>Para cualquiera</dt><dd>Textos claros, letra grande y navegación con teclado y lector de pantalla.</dd></div>
       <div><dt>Código a la vista</dt><dd>Puedes consultar cómo funciona esta web en <a href="https://github.com/diezclaves/diezclaves.github.io" rel="noopener">su repositorio</a>.</dd></div>
     </dl>

@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; connect-src https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="description" content="Qué datos trata diezclaves.com (ninguno), qué guarda en tu navegador y por qué no usa cookies.">
+<meta name="description" content="Quién es responsable de los datos en diezclaves.com, qué mide Google Analytics si lo aceptas, qué cookies usa y cómo ejercer tus derechos.">
 <link rel="canonical" href="https://diezclaves.com/privacidad.html">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151515" media="(prefers-color-scheme: dark)">
@@ -13,7 +13,7 @@
 <meta property="og:url" content="https://diezclaves.com/privacidad.html">
 <meta property="og:site_name" content="Diez Claves">
 <meta property="og:title" content="Privacidad, cookies y almacenamiento">
-<meta property="og:description" content="Qué datos trata diezclaves.com (ninguno), qué guarda en tu navegador y por qué no usa cookies.">
+<meta property="og:description" content="Quién es responsable de los datos en diezclaves.com, qué mide Google Analytics si lo aceptas, qué cookies usa y cómo ejercer tus derechos.">
 <meta property="og:image" content="https://diezclaves.com/assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -25,6 +25,7 @@
 <link rel="manifest" href="/assets/manifest.webmanifest">
 <link rel="stylesheet" href="/assets/base.css">
 <script src="/assets/tema.js"></script>
+<script src="/assets/consentimiento.js"></script>
 <script src="/assets/region.js" defer></script>
 <title>Privacidad, cookies y almacenamiento · Diez Claves</title>
 </head>
@@ -37,32 +38,74 @@
   <main id="contenido" class="legal stack">
     <h1>Privacidad, cookies y almacenamiento</h1>
 
-    <p class="meta">Última revisión: 11 de noviembre de 2026.</p>
+    <p class="meta">Última revisión: 30 de noviembre de 2026.</p>
     <h2>En una frase</h2>
-    <p class="lede">Esta web no recoge, no envía y no guarda ningún dato personal. No usa cookies ni analítica. Lo único que almacena son tres preferencias tuyas, en tu propio navegador.</p>
-    <h2>Qué no hacemos</h2>
+    <p class="lede">Si nos das permiso, medimos las visitas con Google Analytics para saber qué guías se leen. Si no, no se carga nada de Google. Lo que escribes en el generador y el medidor de contraseñas no sale nunca de tu navegador.</p>
+
+    <h2>Responsable del tratamiento</h2>
     <ul>
-      <li>No hay formularios de registro ni de contacto, ni cuentas de usuario.</li>
-      <li>Las herramientas (generador y medidor de contraseñas) funcionan solo en tu navegador. Lo que escribes o generas no sale de tu dispositivo. Cada página lleva una política de seguridad de contenido que impide al navegador conectarse a cualquier servidor ajeno a diezclaves.com; puedes comprobarlo cargando la página y cortando la conexión: sigue funcionando.</li>
-      <li>No usamos analítica, píxeles, fuentes externas ni ningún servicio de terceros dentro de las páginas.</li>
-      <li>No usamos cookies, ni propias ni de terceros. Por eso no hay banner de cookies.</li>
+      <li>Nombre o razón social: Gofio Design®</li>
+      <li>Domicilio: Lomo Grande 41</li>
+      <li>Correo de contacto: <a href="mailto:hola@gofiodesign.eu">hola@gofiodesign.eu</a></li>
     </ul>
-    <h2>Qué guardamos en tu navegador</h2>
-    <p>Usamos el almacenamiento local del navegador (<code>localStorage</code>) para recordar tres preferencias que eliges tú. Se quedan en tu dispositivo, no se envían a ningún sitio y no sirven para identificarte ni para seguirte:</p>
+
+    <h2>Qué datos tratamos y para qué</h2>
     <ul>
+      <li><strong>Medición de visitas (solo si aceptas).</strong> Usamos Google Tag Manager para cargar Google Analytics, que registra qué páginas visitas, cuánto tiempo, desde qué tipo de dispositivo y navegador, tu idioma, tu país aproximado y de qué web vienes. Lo usamos para saber qué contenidos son útiles y mejorarlos. No lo usamos para publicidad ni para crear perfiles, y no lo cruzamos con ningún otro dato.</li>
+      <li><strong>Mensajes que nos envías.</strong> Si nos escribes, por ejemplo desde el enlace «He visto un error», tratamos tu dirección de correo y lo que nos cuentes solo para responderte.</li>
+    </ul>
+    <p>No hay formularios de registro ni cuentas de usuario, y no pedimos tu nombre ni ningún otro dato.</p>
+
+    <h2>Base legal</h2>
+    <ul>
+      <li>Medición de visitas: tu consentimiento (artículo 6.1.a del RGPD y artículo 22.2 de la LSSI). Puedes retirarlo cuando quieras desde el enlace «Cookies» del pie de cada página, sin que eso afecte a nada de lo que hagas en la web.</li>
+      <li>Mensajes: tu consentimiento al escribirnos y nuestro interés legítimo en responderte (artículo 6.1.a y 6.1.f del RGPD).</li>
+    </ul>
+
+    <h2 id="cookies">Cookies</h2>
+    <p>Al entrar por primera vez te preguntamos si aceptas la medición de visitas. Hasta que respondas, y si la rechazas, no se carga Google Tag Manager ni Google Analytics y no se instala ninguna cookie. Si la aceptas, Google Analytics instala estas cookies propias de diezclaves.com:</p>
+    <ul>
+      <li><code>_ga</code>: distingue un navegador de otro de forma anónima para contar visitantes. Dura 2 años.</li>
+      <li><code>_ga_*</code>: guarda el estado de la sesión de visita. Dura 2 años.</li>
+    </ul>
+    <p>Puedes cambiar tu decisión en cualquier momento en <a href="#cookies" data-cookies-abrir>ajustes de cookies</a>. Si retiras el permiso, borramos esas cookies y dejamos de cargar Google. También puedes borrarlas desde los ajustes de tu navegador.</p>
+
+    <h2>Quién más recibe los datos</h2>
+    <p>Los datos de medición los trata Google Ireland Limited como encargado del tratamiento, conforme a sus <a href="https://business.safety.google/adsprocessorterms/" rel="noopener">condiciones de tratamiento de datos</a>. Google puede transferirlos a Estados Unidos; esas transferencias se amparan en el Marco de Privacidad de Datos UE-EE. UU. del que Google forma parte. Más información en la <a href="https://policies.google.com/privacy?hl=es" rel="noopener">política de privacidad de Google</a>.</p>
+    <p>Hemos configurado Google Analytics sin señales publicitarias y sin compartir datos con otros productos de Google. No vendemos ni cedemos datos a nadie más.</p>
+
+    <h2>Cuánto tiempo los guardamos</h2>
+    <ul>
+      <li>Datos de medición: 14 meses en Google Analytics; después se borran automáticamente. Los informes agregados (por ejemplo, cuántas visitas tuvo una guía) no identifican a nadie y se pueden conservar.</li>
+      <li>Mensajes: el tiempo necesario para responderte y, como mucho, un año después.</li>
+    </ul>
+
+    <h2>Las herramientas no envían nada</h2>
+    <p>El generador y el medidor de contraseñas funcionan solo en tu navegador. Lo que escribes o generas no sale de tu dispositivo. Esas dos páginas no cargan Google Tag Manager ni ningún otro servicio externo, y llevan una política de seguridad de contenido que impide al navegador conectarse a cualquier servidor ajeno a diezclaves.com; puedes comprobarlo cargándolas y cortando la conexión: siguen funcionando.</p>
+
+    <h2>Qué guardamos en tu navegador</h2>
+    <p>Usamos el almacenamiento local del navegador (<code>localStorage</code>) para recordar preferencias que eliges tú. Se quedan en tu dispositivo y no se envían a ningún sitio:</p>
+    <ul>
+      <li><code>dc:cookies</code>: si has aceptado o rechazado la medición de visitas, para no volver a preguntarte.</li>
+      <li><code>dc-tema</code>: si prefieres el tema claro u oscuro.</li>
+      <li><code>dc:region</code>: la región que has elegido, para mostrarte los trámites y las tiendas de tu zona.</li>
       <li><code>pc:modo</code>: la pestaña que tenías abierta en el generador.</li>
       <li><code>pc:fav</code>: si ya has visto el aviso para guardar el generador en favoritos, para no repetirlo.</li>
-      <li><code>dc:region</code>: la región que has elegido, para mostrarte los trámites y las tiendas de tu zona.</li>
     </ul>
-    <p>Son datos estrictamente necesarios para prestar una función que has pedido, por lo que no requieren consentimiento según el artículo 22.2 de la LSSI. Puedes borrarlos cuando quieras eliminando los datos de este sitio en los ajustes de tu navegador; la web seguirá funcionando y volverá a preguntarte la región.</p>
+    <p>Son datos estrictamente necesarios para prestar una función que has pedido, por lo que no requieren consentimiento según el artículo 22.2 de la LSSI. Puedes borrarlos cuando quieras eliminando los datos de este sitio en los ajustes de tu navegador.</p>
+
     <h2>Cómo deducimos tu región</h2>
     <p>Al entrar, la web propone una región a partir del idioma y la zona horaria configurados en tu navegador, sin consultar a ningún servicio ni usar tu dirección IP. Es una deducción que puedes corregir, y solo se guarda si la confirmas.</p>
+
     <h2>El alojamiento</h2>
-    <p>La web se sirve desde GitHub Pages, un servicio de GitHub, Inc. Como cualquier servidor web, GitHub puede registrar datos técnicos de las conexiones (como la dirección IP) con fines de seguridad y operación del servicio, conforme a su <a href="https://docs.github.com/es/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">política de privacidad</a>. Diez Claves no tiene acceso a esos registros.</p>
+    <p>La web se sirve desde GitHub Pages, un servicio de GitHub, Inc. Como cualquier servidor web, GitHub puede registrar datos técnicos de las conexiones (como la dirección IP) con fines de seguridad y operación del servicio, conforme a su <a href="https://docs.github.com/es/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">política de privacidad</a>. Gofio Design® no tiene acceso a esos registros.</p>
+
     <h2>Enlaces a otras webs</h2>
     <p>Cuando pulsas un enlace a una tienda o a otra web, pasas a su dominio y se aplican sus propias políticas, incluidas sus cookies. Si en el futuro los enlaces a tiendas llevan código de afiliado, la tienda registrará que vienes de aquí; lo indicaremos en el aviso legal y junto a cada bloque de productos.</p>
+
     <h2>Tus derechos</h2>
-    <p>Como no tratamos datos personales, no hay nada que rectificar ni suprimir por nuestra parte. Si tienes cualquier duda, usa el enlace «He visto un error» del pie de cada página, que abre tu programa de correo. Es tu programa el que envía el mensaje; esta web no lo ve ni lo guarda.</p>
+    <p>Puedes pedir acceso a tus datos, su rectificación o supresión, la limitación de su tratamiento, oponerte a él o solicitar su portabilidad, y retirar tu consentimiento en cualquier momento. Escríbenos a <a href="mailto:hola@gofiodesign.eu">hola@gofiodesign.eu</a>. Ten en cuenta que los datos de Google Analytics no llevan tu nombre ni tu correo, así que normalmente no podremos localizarlos; la forma más sencilla de que dejen de recogerse es rechazar las cookies.</p>
+    <p>Si crees que no hemos tratado bien tus datos, puedes reclamar ante la Agencia Española de Protección de Datos en <a href="https://www.aepd.es" rel="noopener">aepd.es</a>.</p>
 
   </main>
   <footer>

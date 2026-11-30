@@ -18,13 +18,13 @@ Diez Claves (diezclaves.com) ofrece herramientas y guías de seguridad digital e
 
 Hay éxito cuando:
 - quien llega con una duda la resuelve en esa misma visita;
-- los artículos aparecen en los buscadores cuando alguien busca su duda (medido solo con Search Console, porque la web no tiene analítica);
+- los artículos aparecen en los buscadores cuando alguien busca su duda (medido con Search Console y, con consentimiento, con Google Analytics vía Google Tag Manager);
 - la gente usa el generador y el medidor, y vuelve a ellos;
 - los bloques «Para ponerlo en práctica» generan ingresos de afiliación cuando haya acuerdos, sin romper las promesas.
 
 ## Positioning
 
-Seguridad digital explicada en español llano, con variantes por país (tratamiento y vocabulario de cada uno), y herramientas que no envían nada: sin terceros, sin cuentas, sin cookies y con el código a la vista. Todos los artículos de fondo siguen el formato fijo de «diez claves».
+Seguridad digital explicada en español llano, con variantes por país (tratamiento y vocabulario de cada uno), y herramientas que no envían nada: sin terceros en las herramientas, sin cuentas, analítica solo con permiso y con el código a la vista. Todos los artículos de fondo siguen el formato fijo de «diez claves».
 
 ## Operating Context
 
@@ -36,8 +36,8 @@ Seguridad digital explicada en español llano, con variantes por país (tratamie
 ## Capabilities and Constraints
 
 - HTML estático publicado con GitHub Pages; sin paso de compilación.
-- La política de seguridad de contenido bloquea cualquier recurso de terceros: nada de fuentes, scripts, imágenes ni analítica externas. Solo fuentes del sistema o archivos alojados en el propio sitio.
-- No se recogen datos: sin formularios, sin cuentas, sin cookies.
+- La política de seguridad de contenido bloquea cualquier recurso de terceros salvo Google Tag Manager y Google Analytics, que solo se cargan si la persona acepta las cookies. Nada de fuentes, imágenes ni scripts externos más. Las herramientas (generador y medidor) no cargan nada de terceros.
+- Sin formularios ni cuentas. Las únicas cookies son las de analítica, con consentimiento previo.
 - Tema claro y oscuro.
 - No es un gestor de contraseñas, no guarda nada, no da soporte técnico ni asesoría legal y no sustituye a las fuentes oficiales.
 - Sin decidir: ningún acuerdo de afiliación está activo todavía.
@@ -45,7 +45,7 @@ Seguridad digital explicada en español llano, con variantes por país (tratamie
 ## Brand Commitments
 
 - Nombre: «Diez Claves», siempre con «Diez» en letra. Tagline: «Recetas con ñ.» Descriptor: «Seguridad digital en español» (no se muestra en la portada). Firma: «Un proyecto de Gofio Design».
-- Las tres promesas no se negocian: sin terceros, para cualquiera, código a la vista.
+- Las tres promesas no se negocian: sin terceros sin permiso (y nunca en las herramientas), para cualquiera, código a la vista.
 - La voz y las reglas de redacción de `docs/identidad-diezclaves.md` (secciones 3, 4, 7 y 8) son vinculantes: tú (o vos según el país), nunca usted; frases cortas; sin alarmismo; sin jerga sin explicar; honestidad por delante.
 - Identidad visual abierta a rediseño: la paleta, la tipografía, el icono y los elementos visuales que describe `docs/identidad-diezclaves.md` (sección 5) son el sistema actual, no un compromiso fijo. Un rediseño puede sustituirlos, siempre dentro de la restricción de no usar recursos de terceros.
 
@@ -59,7 +59,7 @@ Seguridad digital explicada en español llano, con variantes por país (tratamie
 ## Product Principles
 
 1. La duda del lector se resuelve primero; todo lo demás va después.
-2. Ninguna mejora justifica romper una promesa: sin terceros, sin datos, código a la vista.
+2. Ninguna mejora justifica romper una promesa: nada de terceros sin consentimiento, nada en las herramientas, código a la vista.
 3. Decir lo que es: qué pasa y qué hacer, sin miedo como argumento y sin vender lo que no hace falta.
 4. Para cualquiera de verdad: lenguaje llano, accesible y cómodo en un móvil con prisa.
 5. Solo lo que tiene fuente: nada sobre trámites, precios o leyes sin fuente oficial y fecha de revisión.
