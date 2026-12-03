@@ -903,7 +903,12 @@
         "afiliado": false
       }
     ],
-    "relacionados": []
+    "relacionados": [
+      "enlaces-webs-falsas",
+      "contrasena-web-falsa",
+      "adjuntos-peligrosos",
+      "verificacion-dos-pasos-phishing"
+    ]
   },
   "smishing-mensajes-fraudulentos": {
     "intro": "Utiliza primero bloqueo, reporte y protección incluidos en tu sistema.",
@@ -1485,6 +1490,123 @@
       "clave-certificado-digital-dnie",
       "obtener-certificado-digital-fnmt",
       "usar-dni-electronico"
+    ]
+  },
+  "enlaces-webs-falsas": {
+    "intro": "Para detectar webs falsas no hace falta comprar nada. Un gestor de contraseñas y las protecciones del navegador ya ayudan.",
+    "productos": [
+      {
+        "nombre": "Gestor de contraseñas",
+        "texto": "Solo rellena la clave en el dominio donde la guardaste, así que te avisa sin querer de las copias. Los hay gratuitos.",
+        "tipo": "gratis",
+        "afiliado": false
+      },
+      {
+        "nombre": "Protección contra sitios peligrosos del navegador",
+        "texto": "Chrome, Firefox, Edge y Safari la traen activada. Compruébalo en los ajustes de privacidad y seguridad.",
+        "tipo": "incluido",
+        "afiliado": false
+      }
+    ],
+    "relacionados": [
+      "reconocer-phishing",
+      "contrasena-web-falsa",
+      "quishing-codigos-qr",
+      "smishing-mensajes-fraudulentos"
+    ]
+  },
+  "contrasena-web-falsa": {
+    "intro": "Para recuperar el control no hace falta comprar nada. Para que no vuelva a pasar, ayuda tener una contraseña distinta en cada sitio y un segundo paso que resista a las webs falsas.",
+    "productos": [
+      {
+        "nombre": "Gestor de contraseñas",
+        "texto": "Crea y recuerda una clave distinta para cada servicio, y no la rellena en una web que no sea la auténtica. Los hay gratuitos.",
+        "tipo": "gratis",
+        "afiliado": false
+      },
+      {
+        "nombre": "Llave de seguridad FIDO2 (USB-C y NFC)",
+        "texto": "Un segundo paso que no funciona en una web falsa. Registra dos, por si pierdes una.",
+        "tipo": "",
+        "busca": "llave seguridad fido2 usb c nfc",
+        "afiliado": false
+      }
+    ],
+    "relacionados": [
+      "reconocer-phishing",
+      "enlaces-webs-falsas",
+      "verificacion-dos-pasos-phishing",
+      "identificadores-y-contrasenas"
+    ]
+  },
+  "adjuntos-peligrosos": {
+    "intro": "La protección que ya traen el sistema y Office es la base. Lo que más ayuda es mantenerlo todo actualizado y no desactivar sus avisos.",
+    "productos": [
+      {
+        "nombre": "Seguridad de Windows o XProtect en Mac",
+        "texto": "Vienen incluidos en el sistema. Analiza con ellos cualquier adjunto dudoso antes de abrirlo.",
+        "tipo": "incluido",
+        "afiliado": false
+      },
+      {
+        "nombre": "Vista protegida de Office",
+        "texto": "Abre en solo lectura los archivos que llegan de internet. Déjala activada y no pulses «Habilitar edición» por inercia.",
+        "tipo": "incluido",
+        "afiliado": false
+      }
+    ],
+    "relacionados": [
+      "reconocer-phishing",
+      "troyanos-falsas-aplicaciones",
+      "ransomware-secuestro-archivos",
+      "facturas-falsas-cambio-cuenta"
+    ]
+  },
+  "verificacion-dos-pasos-phishing": {
+    "intro": "Las llaves de acceso y las aplicaciones autenticadoras son gratuitas. Una llave física es opcional y tiene sentido para las cuentas más importantes.",
+    "productos": [
+      {
+        "nombre": "Aplicación autenticadora",
+        "texto": "Genera los códigos en tu móvil sin depender del SMS. Hay opciones gratuitas y de código abierto.",
+        "tipo": "gratis",
+        "afiliado": false
+      },
+      {
+        "nombre": "Llave de seguridad FIDO2 (USB-C y NFC)",
+        "texto": "Vale para el ordenador y para el móvil, y solo responde ante la web auténtica. Compra dos.",
+        "tipo": "",
+        "busca": "llave seguridad fido2 usb c nfc",
+        "afiliado": false
+      }
+    ],
+    "relacionados": [
+      "de-la-contrasena-a-la-passkey",
+      "contrasena-web-falsa",
+      "reconocer-phishing",
+      "vishing-llamadas-fraudulentas"
+    ]
+  },
+  "facturas-falsas-cambio-cuenta": {
+    "intro": "No hace falta comprar nada: la mejor defensa es una llamada antes de pagar. Lo que sí ayuda es proteger bien tu propio correo.",
+    "productos": [
+      {
+        "nombre": "Verificación del beneficiario de tu banco",
+        "texto": "Viene incluida y es gratuita en las transferencias en euros. Lee su aviso antes de confirmar el pago.",
+        "tipo": "incluido",
+        "afiliado": false
+      },
+      {
+        "nombre": "Gestor de contraseñas",
+        "texto": "Una contraseña distinta para tu correo reduce el riesgo de que alguien lea tus conversaciones de pagos. Los hay gratuitos.",
+        "tipo": "gratis",
+        "afiliado": false
+      }
+    ],
+    "relacionados": [
+      "contrasena-web-falsa",
+      "reconocer-phishing",
+      "ingenieria-social",
+      "adjuntos-peligrosos"
     ]
   }
 }
