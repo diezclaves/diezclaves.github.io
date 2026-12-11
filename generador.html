@@ -365,6 +365,7 @@ details summary::-webkit-details-marker{display:none}
       <li><strong>Es un diccionario entero, con todo lo que trae.</strong> Saldrán palabras raras o técnicas. Las malsonantes más fuertes están apartadas de los modos normales, aunque alguna puede colarse. Acotar las letras por palabra ayuda a que sean más fáciles de recordar y escribir.</li>
       <li><strong>Cómo se calculan los tiempos.</strong> Para el PC: 10.000 millones de intentos por segundo, lo que rinde una gráfica de gama alta contra un servicio que guarde mal las contraseñas, y contando que acierta a mitad de camino. Si el servicio las guarda bien (bcrypt, Argon2), el mismo ataque es cientos de miles de veces más lento.</li>
       <li><strong>El cuántico es una estimación teórica.</strong> Hoy no existe ningún ordenador cuántico capaz de esto. El algoritmo de Grover reduciría los bits efectivos a la mitad; el tiempo supone un millón de pasos por segundo, una cifra optimista para el atacante. La regla práctica: para resistirlo, dobla los bits.</li>
+      <li><strong>Cambiar una opción no rehace la clave.</strong> Si pasas de 4 a 5 palabras, se añade una y las otras cuatro se quedan; si cambias las cifras, el leet o las mayúsculas, solo se sortea esa parte. Lo que se reutiliza ya era aleatorio, así que la cuenta de bits no cambia por ello. Si cambias el sorteo de palabras (letras por palabra, tildes), las palabras salen de nuevo. «Generar otra» la rehace entera.</li>
       <li><strong>Recomendaciones.</strong> El texto bajo cada control dice si ese ajuste está en su punto óptimo o qué cambiar. Apuntan a muy fuerte (100 bits) sin hacer la clave más incómoda de lo necesario.</li>
       <li><strong>Niveles.</strong> Débil hasta 50 bits, aceptable hasta 70, fuerte hasta 100, muy fuerte hasta 128, extrema hasta 256 y poscuántica a partir de ahí, cuando ni reduciendo los bits a la mitad baja de 128. La barra se llena a los 256. Los botones de ajuste cambian solo la longitud, al mínimo que alcanza el nivel con el resto de opciones como estén.</li>
       <li><strong>Las faltas de ortografía aportan poco.</strong> Que el diccionario sea público no significa que la frase salga tal cual de él: con esta opción, cada b o v, cada g o j ante e o i, y la h inicial se cambian a cara o cruz. Pero un atacante que conozca el método prueba también esas variantes, así que cada letra que puede cambiar suma solo 1 bit. Una palabra de unas 8 letras gana 1 o 2 bits; una palabra más suma unos 16. Los botones de ajuste no cuentan estos bits, para no quedarse cortos.</li>
@@ -417,50 +418,56 @@ function randInt(n){ // entero uniforme en [0,n) sin sesgo
   return b[0] % n;
 }
 const pick = a => a[randInt(a.length)];
+// Cada sorteo se guarda con un nombre: al cambiar una opción se reutiliza lo ya sorteado y solo se sortea lo nuevo
+// (si cambia el tamaño del sorteo, ese valor se vuelve a sortear, así que todo sigue siendo uniforme)
+const MEM = {};
+let M = {};
+function R(key, n){ const v = M[key]; if (v && v[1] === n) return v[0]; const r = randInt(n); M[key] = [r, n]; return r; }
+const P = (key, a) => a[R(key, a.length)];
 const VOCAL = /[aeiouáéíóúü]/;
-function faltas(w){ // cada letra que admite una falta habitual se cambia a cara o cruz: 1 bit por letra
+function faltas(w, key){ // cada letra que admite una falta habitual se cambia a cara o cruz: 1 bit por letra
   let bits = 0;
   const a = Array.from(w, (ch, i) => {
     const sig = w[i+1] || "";
     const alt = ch === "b" ? "v" : ch === "v" ? "b"
       : /[eéií]/.test(sig) && (ch === "g" || ch === "j") ? (ch === "g" ? "j" : "g") : null;
     if (!alt) return ch;
-    bits += 1; return randInt(2) ? alt : ch;
+    bits += 1; return R(key + i, 2) ? alt : ch;
   });
   let t = a.join("");
-  if (/^h/.test(t) && VOCAL.test(t[1] || "")){ bits += 1; if (randInt(2)) t = t.slice(1); }
-  else if (VOCAL.test(t[0])){ bits += 1; if (randInt(2)) t = "h" + t; }
+  if (/^h/.test(t) && VOCAL.test(t[1] || "")){ bits += 1; if (R(key + "h", 2)) t = t.slice(1); }
+  else if (VOCAL.test(t[0])){ bits += 1; if (R(key + "h", 2)) t = "h" + t; }
   return { w: t, bits };
 }
 function genFrase(n, ascii, falt){ // n palabras al azar, de 4 a 10 letras
   const pool = poolFrase(ascii);
   let bits = n * Math.log2(pool.length);
-  const words = Array.from({length:n}, () => { let w = pick(pool); if (falt){ const f = faltas(w); w = f.w; bits += f.bits; } return w; });
+  const words = Array.from({length:n}, (_, i) => { let w = P("w" + i, pool); if (falt){ const f = faltas(w, "f" + i + ":"); w = f.w; bits += f.bits; } return w; });
   return { words, bits };
 }
 let _gamb = null;
 function poolG(ascii){ return ascii ? (_gamb || (_gamb = sinEnie(GAMB))) : GAMB; }
-const cifras = d => Array.from({length:d}, () => randInt(10)).join("");
+const cifras = d => Array.from({length:d}, (_, i) => R("d" + i, 10)).join("");
 // las cifras van pegadas al principio o al final de una palabra al azar; el símbolo, al final de la última
 const huecos = (n, sep) => sep ? 2*n : n + 1; // sin separador, el final de una palabra es el principio de la siguiente
 function colocar(parts, num, sym, es, sep){
   if (num){
-    const d = cifras(num), p = randInt(huecos(parts.length, sep));
+    const d = cifras(num), p = R("p", huecos(parts.length, sep));
     if (sep){ const i = p >> 1; parts[i] = p & 1 ? parts[i] + d : d + parts[i]; }
     else if (p < parts.length) parts[p] = d + parts[p];
     else parts[parts.length-1] += d;
   }
-  if (sym) parts[parts.length-1] += pick(symSet(es));
+  if (sym) parts[parts.length-1] += P("s", symSet(es));
   return parts;
 }
 const bitsHueco = (n, num, sep) => num ? Math.log2(huecos(n, sep)) : 0;
 function genGamberro(n, k, ascii, es, num, sym){ // n palabras, k de ellas palabrotas en posiciones al azar
   const G = poolG(ascii), W = poolFrase(ascii);
   k = Math.max(1, Math.min(k, n));
-  const pos = Array.from({length:n}, (_, i) => i);
-  for (let i=n-1;i>0;i--){ const j = randInt(i+1); [pos[i],pos[j]] = [pos[j],pos[i]]; } // mezcla sin sesgo
+  // cada hueco lleva una prioridad al azar; las k más bajas son palabrotas (así, añadir una palabra no mueve las demás)
+  const pos = Array.from({length:n}, (_, i) => i).sort((a, b) => R("q" + a, 0x40000000) - R("q" + b, 0x40000000) || a - b);
   const malas = new Set(pos.slice(0, k));
-  const parts = Array.from({length:n}, (_, i) => { const w = pick(malas.has(i) ? G : W); return w[0].toLocaleUpperCase("es") + w.slice(1); });
+  const parts = Array.from({length:n}, (_, i) => { const w = malas.has(i) ? P("m" + i, G) : P("w" + i, W); return w[0].toLocaleUpperCase("es") + w.slice(1); });
   colocar(parts, num, sym, es, "-");
   return { text: parts.join("-"), bits: bitsGamberro(n, k, ascii, es, num, sym) };
 }
@@ -477,14 +484,14 @@ function genPalabras(o){
   let bits = o.n * Math.log2(list.length);
   const parts = [];
   for (let i=0;i<o.n;i++){
-    let w = pick(list);
-    if (o.faltas){ const f = faltas(w); w = f.w; bits += f.bits; }
+    let w = P("w" + i, list);
+    if (o.faltas){ const f = faltas(w, "f" + i + ":"); w = f.w; bits += f.bits; }
     if (o.leet !== "no"){
       const L = o.leet.startsWith("voc") ? LEET_VOC : LEET_ALL, todo = o.leet.endsWith("todo");
-      w = Array.from(w, ch => {
+      w = Array.from(w, (ch, j) => {
         if (!L[ch]) return ch;
         if (todo) return L[ch];
-        bits += 1; return randInt(2) ? L[ch] : ch;
+        bits += 1; return R("l" + i + ":" + j, 2) ? L[ch] : ch;
       }).join("");
     }
     if (o.cap === "ini") w = w[0].toLocaleUpperCase("es") + w.slice(1);
@@ -495,7 +502,7 @@ function genPalabras(o){
     const letras = [];
     parts.forEach((w, i) => Array.from(w).forEach((ch, j) => { if (/\p{Ll}/u.test(ch)) letras.push([i, j]); }));
     const k = Math.min(km, letras.length);
-    for (let i=0;i<k;i++){ const j = i + randInt(letras.length - i); [letras[i],letras[j]] = [letras[j],letras[i]]; }
+    for (let i=0;i<k;i++){ const j = i + R("c" + i, letras.length - i); [letras[i],letras[j]] = [letras[j],letras[i]]; }
     const ch = parts.map(w => Array.from(w));
     letras.slice(0, k).forEach(([i, j]) => { ch[i][j] = ch[i][j].toLocaleUpperCase("es"); });
     ch.forEach((a, i) => { parts[i] = a.join(""); });
@@ -513,12 +520,14 @@ function genLetras(o){
   if (!pool.length){ if (!k) return { text: "", bits: 0 }; k = o.n; } // sin grupos estándar, todo son caracteres propios
   const m = o.n - k; let std = [];
   if (m){ // se repite hasta que haya al menos un carácter de cada grupo estándar elegido
-    do { std = Array.from({length:m}, () => pick(pool)); }
+    let t = 0;
+    do { std = Array.from({length:m}, (_, i) => P("c" + t + ":" + i, pool)); t++; }
     while (m >= groups.length && !groups.every(g => std.some(ch => g.includes(ch))));
   }
-  const s = std.concat(Array.from({length:k}, () => pick(o.espSet)));
-  for (let i=s.length-1;i>0;i--){ const j = randInt(i+1); [s[i],s[j]] = [s[j],s[i]]; } // mezcla sin sesgo
-  return { text: s.join(""), bits: bitsLetras(o) };
+  // cada carácter lleva una prioridad al azar que decide su sitio: alargar la clave intercala uno nuevo sin mover el resto
+  const s = std.map((ch, i) => [ch, R("x" + i, 0x40000000)]).concat(Array.from({length:k}, (_, i) => [P("e" + i, o.espSet), R("y" + i, 0x40000000)]));
+  s.sort((a, b) => a[1] - b[1]);
+  return { text: s.map(a => a[0]).join(""), bits: bitsLetras(o) };
 }
 function bitsLetras(o){
   const A = ["min","may","num","sym"].filter(k => o[k]).reduce((s,k) => s + setDe(k, o).length, 0);
@@ -570,7 +579,9 @@ function optsPalabras(){
   return { n:+$("p-n").value, lmin:+$("p-min").value, lmax:+$("p-max").value, sep:$("p-sep").value, leet:$("p-leet").value,
     cap:$("p-cap").value, num:+$("p-num").value, sym:$("p-sym").checked, ascii:!$("p-tildes").checked, es:$("p-simb").checked, faltas:$("p-faltas").checked };
 }
-function generate(){
+function generate(nueva){ // con nueva, se descarta todo lo sorteado en este tipo de clave
+  if (nueva || !MEM[mode]) MEM[mode] = {};
+  M = MEM[mode];
   let bits;
   $("said").textContent = "";
   if (mode === "frase"){
@@ -673,7 +684,7 @@ function compartir(id){
 }
 ["f-n","p-n","p-min","p-max","p-num","l-n","l-esp","g-n","g-k","g-num"].forEach(id => $(id).addEventListener("input", () => {
   compartir(id); syncRanges(id); if (id !== "g-n" && COMPARTIDOS[0].includes(id)) syncRanges("g-n"); generate(); }));
-["p-sep","p-leet","p-cap","l-min","l-may","l-num","l-sym","l-amb"].forEach(id => $(id).addEventListener("change", generate));
+["p-sep","p-leet","p-cap","l-min","l-may","l-num","l-sym","l-amb"].forEach(id => $(id).addEventListener("change", () => generate()));
 // «Añadir tildes y ñ» y «Añadir símbolos del español» son preferencias únicas: marcarlas en un tipo de clave las marca en todos
 [["f-tildes","p-tildes","l-tildes","g-tildes"], ["p-simb","l-simb","g-simb"], ["f-faltas","p-faltas"], ["p-sym","g-sym"]].forEach(grupo =>
   grupo.forEach(id => $(id).addEventListener("change", () => { grupo.forEach(o => { $(o).checked = $(id).checked; }); syncEsp(); generate(); })));
@@ -746,7 +757,7 @@ function recomendar(){
   rec("g-num", null, "Cada cifra suma 3,3 bits, y su sitio al azar suma algo más. Ponlas si el servicio pide un número.");
   rec("g-sym", null, "Suma " + Math.log2(symSet(gS).length).toLocaleString("es", { maximumFractionDigits: 1 }) + " bits. Actívalo si el servicio pide un símbolo.");
 }
-$("regen").addEventListener("click", generate);
+$("regen").addEventListener("click", () => generate(true));
 // pestañas: papeles ARIA y flechas del teclado
 const MODOS = ["frase","palabras","letras","gamberro"];
 MODOS.forEach(k => { const p = $("opts-" + k); p.setAttribute("role", "tabpanel"); p.setAttribute("aria-labelledby", "tab-" + k); $("tab-" + k).setAttribute("aria-controls", "opts-" + k); $("tab-" + k).setAttribute("aria-describedby", "d-" + k); });
