@@ -216,15 +216,16 @@ details summary::-webkit-details-marker{display:none}
   <section class="opts" id="opts-frase">
     <div class="row">
       <label for="f-n">Número de palabras<small>Se sortean entre <span id="dic-n"></span> palabras de 4 a 10 letras.</small></label>
-      <div class="ctl"><input type="range" id="f-n" min="4" max="24" value="12"><output id="f-n-o">12</output></div>
+      <div class="ctl"><input type="range" id="f-n" min="1" max="24" value="12"><output id="f-n-o">12</output></div>
     </div>
+    <div class="row"><label for="f-faltas">Faltas de ortografía al azar<small>Cambia b↔v y g↔j ante e o i, y pone o quita la h inicial, cada una a cara o cruz. Suma 1 bit por cada letra que puede cambiar.</small></label><input type="checkbox" id="f-faltas"></div>
     <div class="row"><label for="f-tildes">Añadir tildes y ñ<small>Escribe las palabras como en el diccionario: «año», «canción».</small></label><input type="checkbox" id="f-tildes"></div>
   </section>
 
   <section class="opts" id="opts-palabras" hidden>
     <div class="row">
       <label for="p-n">Número de palabras</label>
-      <div class="ctl"><input type="range" id="p-n" min="3" max="10" value="5"><output id="p-n-o">5</output></div>
+      <div class="ctl"><input type="range" id="p-n" min="1" max="10" value="5"><output id="p-n-o">5</output></div>
     </div>
     <div class="row">
       <label for="p-min">Letras por palabra, mínimo</label>
@@ -246,13 +247,14 @@ details summary::-webkit-details-marker{display:none}
       <input type="checkbox" id="p-cap" checked>
     </div>
     <div class="row">
-      <label for="p-num">Añadir un número de dos cifras</label>
-      <input type="checkbox" id="p-num" checked>
+      <label for="p-num">Cifras al final<small>0 para no añadir ninguna.</small></label>
+      <div class="ctl"><input type="range" id="p-num" min="0" max="8" value="2"><output id="p-num-o">2</output></div>
     </div>
     <div class="row">
       <label for="p-sym">Añadir un símbolo</label>
       <input type="checkbox" id="p-sym" checked>
     </div>
+    <div class="row"><label for="p-faltas">Faltas de ortografía al azar<small>Cambia b↔v y g↔j ante e o i, y pone o quita la h inicial, cada una a cara o cruz. Suma 1 bit por cada letra que puede cambiar.</small></label><input type="checkbox" id="p-faltas"></div>
     <div class="row"><label for="p-tildes">Añadir tildes y ñ<small>Escribe las palabras como en el diccionario: «año», «canción».</small></label><input type="checkbox" id="p-tildes"></div>
     <div class="row"><label for="p-simb">Añadir símbolos del español<small>¿ ¡ € º ª</small></label><input type="checkbox" id="p-simb"></div>
     <div class="row">
@@ -284,15 +286,20 @@ details summary::-webkit-details-marker{display:none}
   <section class="opts" id="opts-gamberro" hidden>
     <div class="row">
       <label for="g-n">Número de palabras</label>
-      <div class="ctl"><input type="range" id="g-n" min="4" max="16" value="12"><output id="g-n-o">12</output></div>
+      <div class="ctl"><input type="range" id="g-n" min="1" max="16" value="12"><output id="g-n-o">12</output></div>
     </div>
     <div class="row">
       <label for="g-k">Cuántas son palabrotas<small>De una sola a todas. Salen de una lista de palabras malsonantes e insultos de andar por casa, de todo el mundo hispanohablante: <span id="g-total"></span> en total, sin insultos contra colectivos. Las demás salen del diccionario.</small></label>
       <div class="ctl"><input type="range" id="g-k" min="1" max="12" value="12"><output id="g-k-o">todas</output></div>
     </div>
+    <div class="row">
+      <label for="g-num">Cifras al final<small>0 para no añadir ninguna.</small></label>
+      <div class="ctl"><input type="range" id="g-num" min="0" max="8" value="0"><output id="g-num-o">0</output></div>
+    </div>
+    <div class="row"><label for="g-sym">Añadir un símbolo</label><input type="checkbox" id="g-sym"></div>
     <div class="row"><label for="g-tildes">Añadir tildes y ñ<small>Escribe las palabras como en el diccionario: «año», «canción».</small></label><input type="checkbox" id="g-tildes"></div>
     <div class="row"><label for="g-simb">Añadir símbolos del español<small>¿ ¡ € º ª</small></label><input type="checkbox" id="g-simb"></div>
-    <p class="aviso">Va con mayúscula inicial, guiones, un número y un símbolo. Como la lista de palabrotas es corta, cada palabrota protege menos que una palabra del diccionario: cuantas más pongas, más palabras hacen falta. Piénsatelo antes de usarla donde tengas que dictarla o enseñarla.</p>
+    <p class="aviso">Va con mayúscula inicial y guiones; las cifras y el símbolo, solo si los pides. Como la lista de palabrotas es corta, cada palabrota protege menos que una palabra del diccionario: cuantas más pongas, más palabras hacen falta. Piénsatelo antes de usarla donde tengas que dictarla o enseñarla.</p>
   </section>
 
   <section class="intro" aria-labelledby="h-intro">
@@ -301,7 +308,7 @@ details summary::-webkit-details-marker{display:none}
     <h3>Los cuatro tipos de clave</h3>
     <dl class="tipos" id="tipos">
       <div data-modo="frase"><dt>Frase de palabras</dt><dd id="d-frase">Varias palabras del diccionario, sorteadas y separadas por espacios, sin nada más. Es la más fácil de recordar para su fuerza: úsala para la clave maestra de tu gestor o para lo que tengas que escribir de memoria.</dd></div>
-      <div data-modo="palabras"><dt>Contraseña de palabras</dt><dd id="d-palabras">Menos palabras, unidas con un guion, con mayúscula inicial, un número y un símbolo. Sirve en las webs que exigen mayúsculas, números y símbolos, y todavía se puede leer y teclear.</dd></div>
+      <div data-modo="palabras"><dt>Contraseña de palabras</dt><dd id="d-palabras">Menos palabras, unidas con un guion, con mayúscula inicial y, si quieres, cifras y un símbolo. Sirve en las webs que exigen mayúsculas, números y símbolos, y todavía se puede leer y teclear.</dd></div>
       <div data-modo="letras"><dt>Contraseña de caracteres</dt><dd id="d-letras">Letras, números y símbolos sorteados uno a uno, con ñ y tildes si quieres. Es la más corta para la misma fuerza, pero no hay quien la recuerde: guárdala en el gestor.</dd></div>
       <div data-modo="gamberro"><dt>Modo gamberro</dt><dd id="d-gamberro">Como la contraseña de palabras, pero con palabrotas e insultos de andar por casa de todo el mundo hispanohablante: todas las palabras o solo alguna, mezclada con las del diccionario. Para reírte un rato: cuantas más palabrotas, más palabras hacen falta para la misma fuerza.</dd></div>
     </dl>
@@ -355,6 +362,7 @@ details summary::-webkit-details-marker{display:none}
       <li><strong>El cuántico es una estimación teórica.</strong> Hoy no existe ningún ordenador cuántico capaz de esto. El algoritmo de Grover reduciría los bits efectivos a la mitad; el tiempo supone un millón de pasos por segundo, una cifra optimista para el atacante. La regla práctica: para resistirlo, dobla los bits.</li>
       <li><strong>Recomendaciones.</strong> El texto bajo cada control dice si ese ajuste está en su punto óptimo o qué cambiar. Apuntan a muy fuerte (100 bits) sin hacer la clave más incómoda de lo necesario.</li>
       <li><strong>Niveles.</strong> Débil hasta 50 bits, aceptable hasta 70, fuerte hasta 100, muy fuerte hasta 128, extrema hasta 256 y poscuántica a partir de ahí, cuando ni reduciendo los bits a la mitad baja de 128. La barra se llena a los 256. Los botones de ajuste cambian solo la longitud, al mínimo que alcanza el nivel con el resto de opciones como estén.</li>
+      <li><strong>Las faltas de ortografía aportan poco.</strong> Que el diccionario sea público no significa que la frase salga tal cual de él: con esta opción, cada b o v, cada g o j ante e o i, y la h inicial se cambian a cara o cruz. Pero un atacante que conozca el método prueba también esas variantes, así que cada letra que puede cambiar suma solo 1 bit. Una palabra de unas 8 letras gana 1 o 2 bits; una palabra más suma unos 16. Los botones de ajuste no cuentan estos bits, para no quedarse cortos.</li>
       <li><strong>El leet aporta poco.</strong> Aplicado a todas las letras no suma ningún bit, porque es una regla fija. Al azar suma un bit por cada letra que se puede cambiar.</li>
       <li><strong>No todos los servicios aceptan ñ, tildes o ¿ ¡.</strong> Algunos las rechazan y otros las guardan mal. Prueba a cerrar sesión y volver a entrar antes de fiarte de una contraseña con estos caracteres.</li>
       <li><strong>Piensa en el teclado.</strong> En un teclado extranjero o en una consola, escribir ü o ¿ puede ser incómodo. Para esos casos, la contraseña de palabras sin símbolos es más llevadera.</li>
@@ -403,25 +411,44 @@ function randInt(n){ // entero uniforme en [0,n) sin sesgo
   return b[0] % n;
 }
 const pick = a => a[randInt(a.length)];
-function genFrase(n, ascii){ // n palabras al azar, de 4 a 10 letras
+const VOCAL = /[aeiouáéíóúü]/;
+function faltas(w){ // cada letra que admite una falta habitual se cambia a cara o cruz: 1 bit por letra
+  let bits = 0;
+  const a = Array.from(w, (ch, i) => {
+    const sig = w[i+1] || "";
+    const alt = ch === "b" ? "v" : ch === "v" ? "b"
+      : /[eéií]/.test(sig) && (ch === "g" || ch === "j") ? (ch === "g" ? "j" : "g") : null;
+    if (!alt) return ch;
+    bits += 1; return randInt(2) ? alt : ch;
+  });
+  let t = a.join("");
+  if (/^h/.test(t) && VOCAL.test(t[1] || "")){ bits += 1; if (randInt(2)) t = t.slice(1); }
+  else if (VOCAL.test(t[0])){ bits += 1; if (randInt(2)) t = "h" + t; }
+  return { w: t, bits };
+}
+function genFrase(n, ascii, falt){ // n palabras al azar, de 4 a 10 letras
   const pool = poolFrase(ascii);
-  return { words: Array.from({length:n}, () => pick(pool)), bits: n * Math.log2(pool.length) };
+  let bits = n * Math.log2(pool.length);
+  const words = Array.from({length:n}, () => { let w = pick(pool); if (falt){ const f = faltas(w); w = f.w; bits += f.bits; } return w; });
+  return { words, bits };
 }
 let _gamb = null;
 function poolG(ascii){ return ascii ? (_gamb || (_gamb = sinEnie(GAMB))) : GAMB; }
-function genGamberro(n, k, ascii, es){ // n palabras, k de ellas palabrotas en posiciones al azar
+const cifras = d => Array.from({length:d}, () => randInt(10)).join("");
+function genGamberro(n, k, ascii, es, num, sym){ // n palabras, k de ellas palabrotas en posiciones al azar
   const G = poolG(ascii), W = poolFrase(ascii);
   k = Math.max(1, Math.min(k, n));
   const pos = Array.from({length:n}, (_, i) => i);
   for (let i=n-1;i>0;i--){ const j = randInt(i+1); [pos[i],pos[j]] = [pos[j],pos[i]]; } // mezcla sin sesgo
   const malas = new Set(pos.slice(0, k));
   const parts = Array.from({length:n}, (_, i) => { const w = pick(malas.has(i) ? G : W); return w[0].toLocaleUpperCase("es") + w.slice(1); });
-  parts.push(String(randInt(100)).padStart(2,"0") + pick(symSet(es)));
-  return { text: parts.join("-"), bits: bitsGamberro(n, k, ascii, es) };
+  const extra = cifras(num) + (sym ? pick(symSet(es)) : "");
+  if (extra) parts.push(extra);
+  return { text: parts.join("-"), bits: bitsGamberro(n, k, ascii, es, num, sym) };
 }
-function bitsGamberro(n, k, ascii, es){ // posiciones de las palabrotas + cada palabra de su lista + número y símbolo
+function bitsGamberro(n, k, ascii, es, num, sym){ // posiciones de las palabrotas + cada palabra de su lista + cifras y símbolo si se piden
   k = Math.max(1, Math.min(k, n));
-  return log2comb(n, k) + k*Math.log2(poolG(ascii).length) + (n-k)*Math.log2(poolFrase(ascii).length) + extraG(es);
+  return log2comb(n, k) + k*Math.log2(poolG(ascii).length) + (n-k)*Math.log2(poolFrase(ascii).length) + bitsExtra(num, sym, es);
 }
 function poolPalabras(o){
   return base(o.ascii).filter(w => w.length >= o.lmin && w.length <= o.lmax);
@@ -433,6 +460,7 @@ function genPalabras(o){
   const parts = [];
   for (let i=0;i<o.n;i++){
     let w = pick(list);
+    if (o.faltas){ const f = faltas(w); w = f.w; bits += f.bits; }
     if (o.leet !== "no"){
       w = Array.from(w, ch => {
         if (!LEET[ch]) return ch;
@@ -444,8 +472,9 @@ function genPalabras(o){
     parts.push(w);
   }
   const extra = [];
-  if (o.num){ extra.push(String(randInt(100)).padStart(2,"0")); bits += Math.log2(100); }
-  if (o.sym){ const S = symSet(o.es); extra.push(pick(S)); bits += Math.log2(S.length); }
+  if (o.num) extra.push(cifras(o.num));
+  if (o.sym) extra.push(pick(symSet(o.es)));
+  bits += bitsExtra(o.num, o.sym, o.es);
   return { text: parts.concat(extra.length ? [extra.join("")] : []).join(o.sep), bits };
 }
 function log2comb(n,k){ let s = 0; for (let i=1;i<=k;i++) s += Math.log2((n-k+i)/i); return s; }
@@ -478,7 +507,8 @@ function bitsBruta(t){ // bits si se probaran caracteres sueltos sin saber cómo
   if (/[^a-zA-Z\dñÑáéíóúüÁÉÍÓÚÜ]/.test(t)) n += 33;
   return n < 2 ? 0 : [...t].length * Math.log2(n);
 }
-const extraG = es => Math.log2(100) + Math.log2(symSet(es).length);
+const bitsExtra = (num, sym, es) => num*Math.log2(10) + (sym ? Math.log2(symSet(es).length) : 0); // cada cifra, 3,3 bits
+function optsGamberro(){ return [+$("g-n").value, +$("g-k").value, !$("g-tildes").checked, $("g-simb").checked, +$("g-num").value, $("g-sym").checked]; }
 const NIVEL = { fuerte: 70, muy: 100 };
 const PC_RATE = 1e10, Q_RATE = 1e6; // intentos por segundo (clásico) y pasos de Grover por segundo (hipotético)
 const tClasico = b => Math.pow(2, b-1) / PC_RATE;
@@ -510,13 +540,13 @@ function mark(el, text){ // resalta ñ, tildes y diéresis sin usar innerHTML
 function verdict(b){ return b < 50 ? "débil" : b < NIVEL.fuerte ? "aceptable" : b < NIVEL.muy ? "fuerte" : b < 128 ? "muy fuerte" : b < 256 ? "extrema" : "poscuántica"; }
 function optsPalabras(){
   return { n:+$("p-n").value, lmin:+$("p-min").value, lmax:+$("p-max").value, sep:$("p-sep").value, leet:$("p-leet").value,
-    cap:$("p-cap").checked, num:$("p-num").checked, sym:$("p-sym").checked, ascii:!$("p-tildes").checked, es:$("p-simb").checked };
+    cap:$("p-cap").checked, num:+$("p-num").value, sym:$("p-sym").checked, ascii:!$("p-tildes").checked, es:$("p-simb").checked, faltas:$("p-faltas").checked };
 }
 function generate(){
   let bits;
   $("said").textContent = "";
   if (mode === "frase"){
-    const r = genFrase(+$("f-n").value, !$("f-tildes").checked); bits = r.bits; current = r.words.join(" ");
+    const r = genFrase(+$("f-n").value, !$("f-tildes").checked, $("f-faltas").checked); bits = r.bits; current = r.words.join(" ");
     const g = $("grid"); g.textContent = "";
     r.words.forEach((w,i) => { const li = document.createElement("li"), n = document.createElement("span"), t = document.createElement("b");
       t.style.fontWeight = "400"; n.textContent = i+1; mark(t, w); li.append(n, t); g.appendChild(li); });
@@ -524,7 +554,7 @@ function generate(){
   } else {
     const r = mode === "palabras"
       ? genPalabras(optsPalabras())
-      : mode === "gamberro" ? genGamberro(+$("g-n").value, +$("g-k").value, !$("g-tildes").checked, $("g-simb").checked) : genLetras(optsLetras());
+      : mode === "gamberro" ? genGamberro(...optsGamberro()) : genLetras(optsLetras());
     bits = r.bits; current = r.text;
     if (mode === "palabras") $("p-pool").textContent = poolPalabras(optsPalabras()).length;
     if (current) mark($("out"), current);
@@ -578,10 +608,11 @@ function ajustarModo(m, t){ // pone el mínimo de palabras o de caracteres que l
   if (m === "frase") clamp($("f-n"), nPalabrasPara(t, poolFrase(!$("f-tildes").checked).length, 0));
   else if (m === "palabras"){
     const o = optsPalabras(), pool = poolPalabras(o).length;
-    if (pool >= 2) clamp($("p-n"), nPalabrasPara(t, pool, (o.num ? Math.log2(100) : 0) + (o.sym ? Math.log2(symSet(o.es).length) : 0)));
+    if (pool >= 2) clamp($("p-n"), nPalabrasPara(t, pool, bitsExtra(o.num, o.sym, o.es)));
   } else if (m === "gamberro"){
     const el = $("g-n"); let n = +el.min;
-    while (n < +el.max && bitsGamberro(n, gTodas ? n : +$("g-k").value, !$("g-tildes").checked, $("g-simb").checked) < t) n++;
+    const [, gk, ...resto] = optsGamberro();
+    while (n < +el.max && bitsGamberro(n, gTodas ? n : gk, ...resto) < t) n++;
     el.value = n;
     syncRanges();
   }
@@ -602,20 +633,20 @@ function syncRanges(changed){
   const gn = $("g-n"), gk = $("g-k");
   if (changed === "g-k") gTodas = +gk.value >= +gn.value;
   gk.max = gn.value; if (gTodas || +gk.value > +gk.max) gk.value = gk.max;
-  ["f-n","p-n","p-min","p-max","l-n","l-esp","g-n","g-k"].forEach(id => $(id+"-o").textContent = $(id).value);
+  ["f-n","p-n","p-min","p-max","p-num","l-n","l-esp","g-n","g-k","g-num"].forEach(id => $(id+"-o").textContent = $(id).value);
   if (+gk.value >= +gn.value) $("g-k-o").textContent = "todas";
 }
-["f-n","p-n","p-min","p-max","l-n","l-esp","g-n","g-k"].forEach(id => $(id).addEventListener("input", () => { syncRanges(id); generate(); }));
-["p-sep","p-leet","p-cap","p-num","p-sym","l-min","l-may","l-num","l-sym","l-amb"].forEach(id => $(id).addEventListener("change", generate));
+["f-n","p-n","p-min","p-max","p-num","l-n","l-esp","g-n","g-k","g-num"].forEach(id => $(id).addEventListener("input", () => { syncRanges(id); generate(); }));
+["p-sep","p-leet","p-cap","p-sym","g-sym","l-min","l-may","l-num","l-sym","l-amb"].forEach(id => $(id).addEventListener("change", generate));
 // «Añadir tildes y ñ» y «Añadir símbolos del español» son preferencias únicas: marcarlas en un tipo de clave las marca en todos
-[["f-tildes","p-tildes","l-tildes","g-tildes"], ["p-simb","l-simb","g-simb"]].forEach(grupo =>
+[["f-tildes","p-tildes","l-tildes","g-tildes"], ["p-simb","l-simb","g-simb"], ["f-faltas","p-faltas"]].forEach(grupo =>
   grupo.forEach(id => $(id).addEventListener("change", () => { grupo.forEach(o => { $(o).checked = $(id).checked; }); syncEsp(); generate(); })));
 function syncEsp(){ // la lista de caracteres propios sigue a las dos casillas
   const set = espSet($("l-tildes").checked, $("l-simb").checked);
   $("esp-list").textContent = set.length ? set.join(" ") : "ninguno por ahora";
 }
 // ---------- recomendaciones junto a cada control ----------
-["f-n","p-n","p-min","p-max","p-sep","p-cap","p-num","p-sym","p-leet","l-n","l-esp","l-min","l-may","l-num","l-sym","l-amb","f-tildes","p-tildes","p-simb","g-n","g-k","l-tildes","l-simb","g-tildes","g-simb"].forEach(id => {
+["f-n","p-n","p-min","p-max","p-sep","p-cap","p-num","p-sym","p-leet","l-n","l-esp","l-min","l-may","l-num","l-sym","l-amb","f-tildes","p-tildes","p-simb","g-n","g-k","l-tildes","l-simb","g-tildes","g-simb","g-num","g-sym","f-faltas","p-faltas"].forEach(id => {
   // la recomendación va fuera de la etiqueta y enlazada al control, para que el lector de pantalla la lea como descripción
   const lab = document.querySelector('label[for="' + id + '"]'), box = document.createElement("div"), s = document.createElement("span");
   box.className = "lab"; s.className = "rec"; s.id = "r-" + id;
@@ -637,7 +668,7 @@ function recomendar(){
   rec("f-n", +$("f-n").value >= nf, "Llega a muy fuerte.", nf + " palabras o más para llegar a muy fuerte.");
   // contraseña de palabras
   const o = optsPalabras(), pool = poolPalabras(o).length;
-  const extra = (o.num ? Math.log2(100) : 0) + (o.sym ? Math.log2(symSet(o.es).length) : 0);
+  const extra = bitsExtra(o.num, o.sym, o.es);
   const bitsSym = Math.log2(symSet(o.es).length).toLocaleString("es", { maximumFractionDigits: 1 });
   const need = pool >= 2 ? nPalabrasPara(T, pool, extra) : Infinity;
   rec("p-n", o.n >= need, "Llega a muy fuerte con estas opciones.",
@@ -646,7 +677,7 @@ function recomendar(){
   rec("p-max", o.lmax >= 8, "El rango es amplio.", "8 o más, para que el sorteo no se quede pequeño.");
   rec("p-sep", null, "No cambia la fuerza. El guion es el que menos problemas da al teclear.");
   rec("p-cap", o.cap, "No suma bits, pero muchos servicios la exigen.", "actívala; no suma bits, pero muchos servicios exigen una mayúscula.");
-  rec("p-num", o.num, "Suma 6,6 bits y cumple el requisito habitual.", "actívalo; suma 6,6 bits y muchos servicios piden un número.");
+  rec("p-num", o.num > 0, "Cada cifra suma 3,3 bits. Con una ya cumples el requisito habitual.", "1 o más; cada cifra suma 3,3 bits y muchos servicios piden un número.");
   rec("p-sym", o.sym, "Suma " + bitsSym + " bits." + (o.es ? " Si un servicio rechaza ¿ ¡ € º ª, genera otra." : ""), "actívalo; suma " + bitsSym + " bits y muchos servicios piden un símbolo.");
   rec("p-leet", o.leet === "no", "Una palabra más protege más que el leet.", "no. Suma poco y cuesta teclearla; mejor añade una palabra.");
   // contraseña de caracteres
@@ -663,15 +694,20 @@ function recomendar(){
   ["f-tildes","p-tildes","g-tildes","l-tildes"].forEach(id => rec(id, null, conT));
   const conS = "Algunos servicios no aceptan ¿ ¡ € º ª: entra una vez con la clave antes de fiarte.";
   ["p-simb","l-simb","g-simb"].forEach(id => rec(id, null, conS));
+  ["f-faltas","p-faltas"].forEach(id => rec(id, null, "Suma poco: quien ataque también prueba vaca y baca. Una palabra más aporta mucho más y se recuerda mejor."));
+  if (!o.sym) rec("p-simb", null, "Solo cuenta si activas «Añadir un símbolo».");
+  if (!$("g-sym").checked) rec("g-simb", null, "Solo cuenta si activas «Añadir un símbolo».");
   $("l-esp").disabled = !l.espSet.length;
   if (!l.espSet.length) rec("l-esp", null, "Desactivado: marca «Añadir tildes y ñ» o «Añadir símbolos del español».");
-  const gA = !$("g-tildes").checked, gS = $("g-simb").checked, gk = +$("g-k").value, gnMax = +$("g-n").max;
+  const [gnv, gk, gA, gS, gN, gY] = optsGamberro(), gnMax = +$("g-n").max;
   let ng = +$("g-n").min;
-  while (ng <= gnMax && bitsGamberro(ng, gTodas ? ng : gk, gA, gS) < T) ng++;
-  rec("g-n", bitsGamberro(+$("g-n").value, gk, gA, gS) >= T, "Llega a muy fuerte.",
+  while (ng <= gnMax && bitsGamberro(ng, gTodas ? ng : gk, gA, gS, gN, gY) < T) ng++;
+  rec("g-n", bitsGamberro(gnv, gk, gA, gS, gN, gY) >= T, "Llega a muy fuerte.",
     ng <= gnMax ? ng + " o más para llegar a muy fuerte con estas palabrotas." : "pon menos palabrotas; con todas no llega a muy fuerte.");
   rec("g-k", null, "Cada palabrota que cambias por una palabra del diccionario suma unos " +
     (Math.log2(poolFrase(gA).length) - Math.log2(poolG(gA).length)).toLocaleString("es", { maximumFractionDigits: 0 }) + " bits.");
+  rec("g-num", null, "Cada cifra suma 3,3 bits. Ponlas si el servicio pide un número.");
+  rec("g-sym", null, "Suma " + Math.log2(symSet(gS).length).toLocaleString("es", { maximumFractionDigits: 1 }) + " bits. Actívalo si el servicio pide un símbolo.");
 }
 $("regen").addEventListener("click", generate);
 // pestañas: papeles ARIA y flechas del teclado
