@@ -243,8 +243,11 @@ details summary::-webkit-details-marker{display:none}
       </select>
     </div>
     <div class="row">
-      <label for="p-cap">Mayúscula inicial en cada palabra</label>
-      <input type="checkbox" id="p-cap" checked>
+      <label for="p-cap">Mayúsculas<small>Al azar, caen en cualquier letra de cualquier palabra, también en medio.</small></label>
+      <select id="p-cap">
+        <option value="ini">inicial en cada palabra</option><option value="0">ninguna</option>
+        <option value="1">1 al azar</option><option value="2">2 al azar</option><option value="3">3 al azar</option><option value="4">4 al azar</option><option value="6">6 al azar</option>
+      </select>
     </div>
     <div class="row">
       <label for="p-num">Cifras al final<small>Van juntas, pegadas al principio o al final de una palabra al azar. 0 para no añadir ninguna.</small></label>
@@ -366,7 +369,7 @@ details summary::-webkit-details-marker{display:none}
       <li><strong>El leet aporta poco.</strong> Aplicado a todas las letras no suma ningún bit, porque es una regla fija. Al azar suma un bit por cada letra que se puede cambiar.</li>
       <li><strong>No todos los servicios aceptan ñ, tildes o ¿ ¡.</strong> Algunos las rechazan y otros las guardan mal. Prueba a cerrar sesión y volver a entrar antes de fiarte de una contraseña con estos caracteres.</li>
       <li><strong>Piensa en el teclado.</strong> En un teclado extranjero o en una consola, escribir ü o ¿ puede ser incómodo. Para esos casos, la contraseña de palabras sin símbolos es más llevadera.</li>
-      <li><strong>Los bits cuentan lo aleatorio, no lo que parece complejo.</strong> La mayúscula inicial fija no suma; lo que suma es el tamaño del sorteo de cada palabra.</li>
+      <li><strong>Los bits cuentan lo aleatorio, no lo que parece complejo.</strong> La mayúscula inicial fija no suma; las mayúsculas al azar sí, tanto como formas hay de repartirlas entre las letras; lo que suma es el tamaño del sorteo de cada palabra.</li>
       <li><strong>Por qué se cuentan palabras y no letras.</strong> Los bits salen de cuántas claves distintas puede dar el generador con tus ajustes: el número de palabras de la lista elevado al número de palabras, más los extras. Es la cifra que aguanta aunque el atacante sepa exactamente cómo se hizo la clave, y conviene suponer que lo sabe: el diccionario es público (va dentro de esta misma página y sale de LibreOffice) y quien ataca frases prueba palabras, no letras sueltas. Si no lo supiera y probara carácter a carácter, la clave aguantaría mucho más; esa cifra aparece debajo de la barra como dato, pero no se usa para el nivel porque sería optimista. La seguridad no debe depender de que el método sea secreto.</li>
     
     </ul>
@@ -480,8 +483,19 @@ function genPalabras(o){
         bits += 1; return randInt(2) ? LEET[ch] : ch;
       }).join("");
     }
-    if (o.cap) w = w[0].toLocaleUpperCase("es") + w.slice(1);
+    if (o.cap === "ini") w = w[0].toLocaleUpperCase("es") + w.slice(1);
     parts.push(w);
+  }
+  const km = o.cap === "ini" ? 0 : +o.cap;
+  if (km){ // km mayúsculas en letras al azar de toda la clave: suma log2 de las combinaciones de huecos
+    const letras = [];
+    parts.forEach((w, i) => Array.from(w).forEach((ch, j) => { if (/\p{Ll}/u.test(ch)) letras.push([i, j]); }));
+    const k = Math.min(km, letras.length);
+    for (let i=0;i<k;i++){ const j = i + randInt(letras.length - i); [letras[i],letras[j]] = [letras[j],letras[i]]; }
+    const ch = parts.map(w => Array.from(w));
+    letras.slice(0, k).forEach(([i, j]) => { ch[i][j] = ch[i][j].toLocaleUpperCase("es"); });
+    ch.forEach((a, i) => { parts[i] = a.join(""); });
+    bits += log2comb(letras.length, k);
   }
   colocar(parts, o.num, o.sym, o.es, o.sep);
   bits += bitsExtra(o.num, o.sym, o.es) + bitsHueco(o.n, o.num, o.sep);
@@ -550,7 +564,7 @@ function mark(el, text){ // resalta ñ, tildes y diéresis sin usar innerHTML
 function verdict(b){ return b < 50 ? "débil" : b < NIVEL.fuerte ? "aceptable" : b < NIVEL.muy ? "fuerte" : b < 128 ? "muy fuerte" : b < 256 ? "extrema" : "poscuántica"; }
 function optsPalabras(){
   return { n:+$("p-n").value, lmin:+$("p-min").value, lmax:+$("p-max").value, sep:$("p-sep").value, leet:$("p-leet").value,
-    cap:$("p-cap").checked, num:+$("p-num").value, sym:$("p-sym").checked, ascii:!$("p-tildes").checked, es:$("p-simb").checked, faltas:$("p-faltas").checked };
+    cap:$("p-cap").value, num:+$("p-num").value, sym:$("p-sym").checked, ascii:!$("p-tildes").checked, es:$("p-simb").checked, faltas:$("p-faltas").checked };
 }
 function generate(){
   let bits;
@@ -686,7 +700,8 @@ function recomendar(){
   rec("p-min", o.lmin <= 4, "Un mínimo bajo mantiene grande el sorteo.", "4 o menos. Cada letra de mínimo deja fuera miles de palabras.");
   rec("p-max", o.lmax >= 8, "El rango es amplio.", "8 o más, para que el sorteo no se quede pequeño.");
   rec("p-sep", null, "No cambia la fuerza. El guion es el que menos problemas da al teclear.");
-  rec("p-cap", o.cap, "No suma bits, pero muchos servicios la exigen.", "actívala; no suma bits, pero muchos servicios exigen una mayúscula.");
+  rec("p-cap", o.cap !== "0", o.cap === "ini" ? "No suma bits, pero muchos servicios la exigen. Al azar, cada una suma unos 5 bits." : "Cada mayúscula al azar suma unos 5 bits y cumple el requisito habitual.",
+    "pon al menos una; muchos servicios exigen una mayúscula y, al azar, suma unos 5 bits.");
   rec("p-num", o.num > 0, "Cada cifra suma 3,3 bits, y su sitio al azar suma algo más. Con una ya cumples el requisito habitual.", "1 o más; cada cifra suma 3,3 bits y muchos servicios piden un número.");
   rec("p-sym", o.sym, "Suma " + bitsSym + " bits." + (o.es ? " Si un servicio rechaza ¿ ¡ € º ª, genera otra." : ""), "actívalo; suma " + bitsSym + " bits y muchos servicios piden un símbolo.");
   rec("p-leet", o.leet === "no", "Una palabra más protege más que el leet.", "no. Suma poco y cuesta teclearla; mejor añade una palabra.");
