@@ -75,6 +75,8 @@ h1.gen{font-size:clamp(34px,9vw,60px);line-height:1.05;max-width:none}
 .bar{flex:1 1 180px;height:18px;border:var(--stroke) solid var(--line);border-radius:var(--wob-3);background:var(--surface);overflow:hidden;padding:2px}
 .bar div{height:100%;background:var(--hl-y);border-radius:var(--wob-1);transition:width .3s cubic-bezier(.16,1,.3,1);box-shadow:inset 0 0 0 1.5px var(--on-hl)}
 .meter strong{font:800 22px var(--display);color:var(--ink);font-variant-numeric:tabular-nums}
+.bruta{margin:-4px 0 0;font-size:15px;color:var(--muted)}
+.bruta strong{color:var(--ink);font-variant-numeric:tabular-nums}
 .crack{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 22px;margin:0;border-top:1.5px dashed var(--hair);padding-top:14px}
 .crack div{display:flex;flex-direction:column;gap:2px;min-width:0}
 .crack dt{font-size:15px;color:var(--muted)}
@@ -193,6 +195,7 @@ details summary::-webkit-details-marker{display:none}
       <div class="bar" id="bar" role="meter" aria-label="Fuerza de la clave" aria-valuemin="0" aria-valuemax="256" aria-valuenow="0"><div id="barfill"></div></div>
       <span><strong id="bits">0</strong> bits · <span id="verdict"></span></span>
     </div>
+    <p class="bruta" id="bruta" hidden></p>
     <dl class="crack">
       <div><dt>Un PC con gráfica potente tardaría</dt><dd id="t-pc">&nbsp;</dd></div>
       <div><dt>Un ordenador cuántico hipotético tardaría</dt><dd id="t-q">&nbsp;</dd></div>
@@ -356,6 +359,7 @@ details summary::-webkit-details-marker{display:none}
       <li><strong>No todos los servicios aceptan ñ, tildes o ¿ ¡.</strong> Algunos las rechazan y otros las guardan mal. Prueba a cerrar sesión y volver a entrar antes de fiarte de una contraseña con estos caracteres.</li>
       <li><strong>Piensa en el teclado.</strong> En un teclado extranjero o en una consola, escribir ü o ¿ puede ser incómodo. Para esos casos, la contraseña de palabras sin símbolos es más llevadera.</li>
       <li><strong>Los bits cuentan lo aleatorio, no lo que parece complejo.</strong> La mayúscula inicial fija no suma; lo que suma es el tamaño del sorteo de cada palabra.</li>
+      <li><strong>Por qué se cuentan palabras y no letras.</strong> Los bits salen de cuántas claves distintas puede dar el generador con tus ajustes: el número de palabras de la lista elevado al número de palabras, más los extras. Es la cifra que aguanta aunque el atacante sepa exactamente cómo se hizo la clave, y conviene suponer que lo sabe: el diccionario es público (va dentro de esta misma página y sale de LibreOffice) y quien ataca frases prueba palabras, no letras sueltas. Si no lo supiera y probara carácter a carácter, la clave aguantaría mucho más; esa cifra aparece debajo de la barra como dato, pero no se usa para el nivel porque sería optimista. La seguridad no debe depender de que el método sea secreto.</li>
     
     </ul>
   </details>
@@ -467,6 +471,13 @@ function bitsLetras(o){
   return log2comb(o.n,k) + (k ? k*Math.log2(o.espSet.length) : 0) + (m ? m*Math.log2(A) : 0);
 }
 const symSet = es => es ? SYMBOLS : SETS.sym; // con la casilla de símbolos del español, también ¿ ¡ € º ª
+function bitsBruta(t){ // bits si se probaran caracteres sueltos sin saber cómo se generó (mismos grupos que el medidor)
+  let n = 0;
+  if (/[a-z]/.test(t)) n += 26; if (/[A-Z]/.test(t)) n += 26; if (/\d/.test(t)) n += 10;
+  if (/[ñÑ]/.test(t)) n += 2; if (/[áéíóúüÁÉÍÓÚÜ]/.test(t)) n += 12;
+  if (/[^a-zA-Z\dñÑáéíóúüÁÉÍÓÚÜ]/.test(t)) n += 33;
+  return n < 2 ? 0 : [...t].length * Math.log2(n);
+}
 const extraG = es => Math.log2(100) + Math.log2(symSet(es).length);
 const NIVEL = { fuerte: 70, muy: 100 };
 const PC_RATE = 1e10, Q_RATE = 1e6; // intentos por segundo (clásico) y pasos de Grover por segundo (hipotético)
@@ -526,6 +537,13 @@ function generate(){
   $("bits").textContent = Math.round(bits);
   $("verdict").textContent = bits ? verdict(bits) : "";
   $("barfill").style.width = Math.min(100, bits/256*100) + "%";
+  const bb = current ? bitsBruta(current) : 0;
+  $("bruta").hidden = !(bits && bb - bits >= 10); // en las de caracteres ambas cifras casi coinciden
+  if (!$("bruta").hidden){
+    $("bruta").textContent = "";
+    const st = document.createElement("strong"); st.textContent = Math.round(bb) + " bits";
+    $("bruta").append("Probando letra a letra, sin saber cómo se hizo, serían ", st, ". Pero nadie ataca así una " + (mode === "frase" ? "frase" : "clave de palabras") + ": se prueban palabras, y cuenta la cifra de arriba.");
+  }
   recomendar();
   const b = Math.round(bits);
   $("bar").setAttribute("aria-valuenow", Math.min(256, b)); $("bar").setAttribute("aria-valuetext", b + " bits, " + (bits ? verdict(bits) : "sin clave"));
