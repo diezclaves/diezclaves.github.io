@@ -69,6 +69,8 @@ h1.gen{font-size:clamp(34px,9vw,60px);line-height:1.05;max-width:none}
 .grid li span{font:800 13px var(--display);color:var(--muted);width:2.2ch;text-align:right;flex:none;font-variant-numeric:tabular-nums}
 .out i,.grid i{font-style:normal;font-weight:700;color:var(--on-hl);background:var(--hl-y);border-radius:3px;padding:0 1px;box-shadow:0 0 0 1px var(--hl-y)}
 .velada{filter:blur(11px);user-select:none}
+.edit{display:block;width:100%;box-sizing:border-box;resize:vertical;border:var(--stroke) solid var(--line);border-radius:var(--wob-3);background:var(--surface);color:var(--ink);padding:8px 10px;user-select:text}
+.edit[hidden]{display:none}
 
 /* medidor de fuerza: barra de rotulador */
 .meter{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:16px;color:var(--muted)}
@@ -191,11 +193,14 @@ details summary::-webkit-details-marker{display:none}
     <h2 class="sr" id="h-clave">Clave generada</h2>
     <ol class="grid" id="grid"><li><span>1</span><b>&nbsp;</b></li><li><span>2</span><b>&nbsp;</b></li><li><span>3</span><b>&nbsp;</b></li><li><span>4</span><b>&nbsp;</b></li><li><span>5</span><b>&nbsp;</b></li><li><span>6</span><b>&nbsp;</b></li><li><span>7</span><b>&nbsp;</b></li><li><span>8</span><b>&nbsp;</b></li><li><span>9</span><b>&nbsp;</b></li><li><span>10</span><b>&nbsp;</b></li><li><span>11</span><b>&nbsp;</b></li><li><span>12</span><b>&nbsp;</b></li></ol>
     <div class="out" id="out" hidden></div>
+    <label class="sr" for="edit">Edita la clave</label>
+    <textarea class="out edit" id="edit" rows="2" spellcheck="false" autocomplete="off" autocapitalize="off" hidden></textarea>
     <div class="meter">
       <div class="bar" id="bar" role="meter" aria-label="Fuerza de la clave" aria-valuemin="0" aria-valuemax="256" aria-valuenow="0"><div id="barfill"></div></div>
       <span><strong id="bits">0</strong> bits · <span id="verdict"></span></span>
     </div>
     <p class="bruta" id="bruta" hidden></p>
+    <p class="bruta" id="editnota" hidden></p>
     <dl class="crack">
       <div><dt>Un PC con gráfica potente tardaría</dt><dd id="t-pc">&nbsp;</dd></div>
       <div><dt>Un ordenador cuántico hipotético tardaría</dt><dd id="t-q">&nbsp;</dd></div>
@@ -204,6 +209,7 @@ details summary::-webkit-details-marker{display:none}
       <button class="btn primary" id="copy" type="button">Copiar contraseña</button>
       <button class="btn ghost" id="regen" type="button">Generar otra</button>
       <button class="btn ghost" id="ver" type="button" aria-pressed="false">Ocultar</button>
+      <button class="btn ghost" id="editar" type="button" aria-pressed="false">Editar</button>
       <span class="corte" aria-hidden="true"></span>
       <button class="btn ghost" id="aj-f" type="button">Ajustar a fuerte</button>
       <button class="btn ghost" id="aj-m" type="button">Ajustar a muy fuerte</button>
@@ -366,6 +372,7 @@ details summary::-webkit-details-marker{display:none}
       <li><strong>Cómo se calculan los tiempos.</strong> Para el PC: 10.000 millones de intentos por segundo, lo que rinde una gráfica de gama alta contra un servicio que guarde mal las contraseñas, y contando que acierta a mitad de camino. Si el servicio las guarda bien (bcrypt, Argon2), el mismo ataque es cientos de miles de veces más lento.</li>
       <li><strong>El cuántico es una estimación teórica.</strong> Hoy no existe ningún ordenador cuántico capaz de esto. El algoritmo de Grover reduciría los bits efectivos a la mitad; el tiempo supone un millón de pasos por segundo, una cifra optimista para el atacante. La regla práctica: para resistirlo, dobla los bits.</li>
       <li><strong>Cambiar una opción no rehace la clave.</strong> Si pasas de 4 a 5 palabras, se añade una y las otras cuatro se quedan; si cambias las cifras, el leet o las mayúsculas, solo se sortea esa parte. Lo que se reutiliza ya era aleatorio, así que la cuenta de bits no cambia por ello. Si cambias el sorteo de palabras (letras por palabra, tildes), las palabras salen de nuevo. «Generar otra» la rehace entera.</li>
+      <li><strong>Si la editas, la cifra pasa a ser una estimación.</strong> Con «Editar» puedes cambiar letras o cambiar una palabra por otra que recuerdes mejor. Lo que conservas de la clave generada cuenta, como mucho, lo que contaba; lo que cambias se mide como en el <a href="/medidor.html">medidor</a>. Una palabra elegida por ti cuenta como si saliera de las 2.000 palabras más usadas (11 bits), no del diccionario entero, porque las personas no eligen al azar. Editar no la hace más fuerte que la generada, salvo por lo que añadas: cambiar letras sueltas la deja más o menos igual, y cambiar una palabra sorteada por una elegida resta unos 4 bits.</li>
       <li><strong>Recomendaciones.</strong> El texto bajo cada control dice si ese ajuste está en su punto óptimo o qué cambiar. Apuntan a muy fuerte (100 bits) sin hacer la clave más incómoda de lo necesario.</li>
       <li><strong>Niveles.</strong> Débil hasta 50 bits, aceptable hasta 70, fuerte hasta 100, muy fuerte hasta 128, extrema hasta 256 y poscuántica a partir de ahí, cuando ni reduciendo los bits a la mitad baja de 128. La barra se llena a los 256. Los botones de ajuste cambian solo la longitud, al mínimo que alcanza el nivel con el resto de opciones como estén.</li>
       <li><strong>Las faltas de ortografía aportan poco.</strong> Que el diccionario sea público no significa que la frase salga tal cual de él: con esta opción, cada b o v, cada g o j ante e o i, y la h inicial se cambian a cara o cruz. Pero un atacante que conozca el método prueba también esas variantes, así que cada letra que puede cambiar suma solo 1 bit. Una palabra de unas 8 letras gana 1 o 2 bits; una palabra más suma unos 16. Los botones de ajuste no cuentan estos bits, para no quedarse cortos.</li>
@@ -388,6 +395,7 @@ details summary::-webkit-details-marker{display:none}
 </div>
 
 <script src="/assets/diccionario.js"></script>
+<script src="/assets/medir.js"></script>
 <script>
 // ---------- núcleo (sin DOM) ----------
 const WORDS = (typeof DIEZCLAVES_WORDS === "string" ? DIEZCLAVES_WORDS : "").split(" ");
@@ -601,24 +609,80 @@ function generate(nueva){ // con nueva, se descarta todo lo sorteado en este tip
     $("out").hidden = false; $("grid").hidden = true;
   }
   lastBits = bits;
+  salirEdicion();
+  mostrar(bits);
+  recomendar();
+  $("copy").textContent = mode === "frase" ? "Copiar frase" : "Copiar contraseña";
+  $("live").textContent = current ? "Nueva clave generada: " + Math.round(bits) + " bits, " + verdict(bits) + "." : "No se ha podido generar la clave con estas opciones.";
+}
+function mostrar(bits, texto){ // texto solo al editar: entonces la cifra es una estimación
   $("t-pc").textContent = bits ? dur(tClasico(bits)) : "";
   $("t-q").textContent = bits ? dur(tCuantico(bits)) : "";
   $("bits").textContent = Math.round(bits);
   $("verdict").textContent = bits ? verdict(bits) : "";
   $("barfill").style.width = Math.min(100, bits/256*100) + "%";
-  const bb = current ? bitsBruta(current) : 0;
+  const bb = current && !texto ? bitsBruta(current) : 0;
   $("bruta").hidden = !(bits && bb - bits >= 10); // en las de caracteres ambas cifras casi coinciden
   if (!$("bruta").hidden){
     $("bruta").textContent = "";
     const st = document.createElement("strong"); st.textContent = Math.round(bb) + " bits";
     $("bruta").append("Probando letra a letra, sin saber cómo se hizo, serían ", st, ". Pero nadie ataca así una " + (mode === "frase" ? "frase" : "clave de palabras") + ": se prueban palabras, y cuenta la cifra de arriba.");
   }
-  recomendar();
   const b = Math.round(bits);
-  $("bar").setAttribute("aria-valuenow", Math.min(256, b)); $("bar").setAttribute("aria-valuetext", b + " bits, " + (bits ? verdict(bits) : "sin clave"));
-  $("copy").textContent = mode === "frase" ? "Copiar frase" : "Copiar contraseña";
-  $("live").textContent = current ? "Nueva clave generada: " + b + " bits, " + verdict(bits) + "." : "No se ha podido generar la clave con estas opciones.";
+  $("bar").setAttribute("aria-valuenow", Math.min(256, b)); $("bar").setAttribute("aria-valuetext", b + " bits" + (texto ? " estimados" : "") + ", " + (bits ? verdict(bits) : "sin clave"));
 }
+// ---------- editar la clave a mano ----------
+let editando = false;
+const DELEET = { "4":"a", "@":"a", "3":"e", "1":"i", "!":"i", "0":"o", "5":"s", "$":"s", "7":"t", "8":"b", "6":"g", "2":"z" };
+const normal = x => Array.from(DCMedir.sinTilde(x.toLocaleLowerCase("es")), ch => DELEET[ch] || ch).join("");
+function estimarEditada(t){
+  // lo que se conserva de la clave generada cuenta, como mucho, lo que contaba;
+  // lo nuevo se mide como en el medidor, y una palabra elegida por ti cuenta como una de las 2.000 más usadas (11 bits)
+  const r = DCMedir.analizar(t), O = normal(current);
+  let kept = 0, nuevo = 0; const elegidas = [];
+  for (const h of r.hall){
+    const pal = h.tipo === "dic" || h.tipo === "comun" || h.tipo === "leet";
+    if (pal ? O.includes(normal(h.texto)) : current.includes(h.texto)) kept += h.bits;
+    else if (pal){ nuevo += Math.min(h.bits, 11); elegidas.push(h.texto); }
+    else nuevo += h.bits;
+  }
+  // el medidor no sabe cómo se generó: se escala para que lo conservado valga su parte de la cifra del generador
+  const k = Math.min(1, lastBits / DCMedir.analizar(current).bits);
+  // editar no la hace más fuerte que la generada, salvo por los caracteres que añadas
+  const tope = lastBits + Math.max(0, [...t].length - [...current].length) * DCMedir.poolBits(t);
+  return { bits: Math.min(kept * k + nuevo, r.bits, tope), elegidas };
+}
+function medirEditada(){
+  const el = $("edit"), t = el.value.replace(/[\r\n]+/g, "");
+  if (t !== el.value) el.value = t;
+  const nota = $("editnota");
+  if (t === current){ mostrar(lastBits); nota.textContent = "Sin cambios: cuenta la cifra del generador."; nota.hidden = false; return; }
+  const e = t ? estimarEditada(t) : { bits: 0, elegidas: [] };
+  mostrar(e.bits, t);
+  nota.textContent = "";
+  const st = document.createElement("strong"); st.textContent = "Estimación.";
+  nota.append(st, " Al editarla, la clave ya no sale tal cual del sorteo: lo que conservas cuenta como mucho lo que contaba y lo que cambias se mide como en el medidor." +
+    (e.elegidas.length ? " Las palabras que eliges tú (" + e.elegidas.join(", ") + ") cuentan como si salieran de las 2.000 más usadas, porque una persona no elige al azar." : ""));
+  nota.hidden = false;
+  $("live").textContent = "Clave editada: unos " + Math.round(e.bits) + " bits, " + (e.bits ? verdict(e.bits) : "sin clave") + ".";
+}
+function salirEdicion(){
+  if (!editando) return;
+  editando = false;
+  $("edit").hidden = true; $("editnota").hidden = true;
+  $("editar").setAttribute("aria-pressed", "false"); $("editar").textContent = "Editar";
+  (mode === "frase" ? $("grid") : $("out")).hidden = false;
+}
+$("editar").addEventListener("click", () => {
+  if (editando){ salirEdicion(); mostrar(lastBits); $("live").textContent = "Vuelves a la clave generada: " + Math.round(lastBits) + " bits."; return; }
+  if (!current) return;
+  editando = true;
+  $("grid").hidden = true; $("out").hidden = true;
+  const el = $("edit"); el.value = current; el.hidden = false; el.focus();
+  $("editar").setAttribute("aria-pressed", "true"); $("editar").textContent = "Volver a la generada";
+  medirEditada();
+});
+$("edit").addEventListener("input", medirEditada);
 function setMode(m){
   mode = m;
   document.querySelectorAll(".tabs button").forEach(b => { b.setAttribute("aria-selected", b.dataset.mode === m); b.tabIndex = b.dataset.mode === m ? 0 : -1; });
@@ -770,7 +834,7 @@ document.querySelector(".tabs").addEventListener("keydown", e => {
 $("ver").addEventListener("click", () => {
   const on = $("ver").getAttribute("aria-pressed") !== "true";
   $("ver").setAttribute("aria-pressed", on); $("ver").textContent = on ? "Mostrar" : "Ocultar";
-  ["out","grid"].forEach(id => { $(id).classList.toggle("velada", on); $(id).setAttribute("aria-hidden", on); });
+  ["out","grid","edit"].forEach(id => { $(id).classList.toggle("velada", on); $(id).setAttribute("aria-hidden", on); });
 });
 document.documentElement.lang = "es";
 // invitación a guardar la página en favoritos (solo cuando se abre como página propia, no incrustada)
@@ -788,9 +852,11 @@ if (esPropia){
 }
 $("copy").addEventListener("click", () => {
   if (!current) return;
-  const fallback = () => { const el = mode === "frase" ? $("grid") : $("out"); const r = document.createRange(); r.selectNodeContents(el);
+  const texto = editando ? $("edit").value : current;
+  const fallback = () => { if (editando){ $("edit").select(); $("said").textContent = "Seleccionada: cópiala con Ctrl o Cmd + C"; return; }
+    const el = mode === "frase" ? $("grid") : $("out"); const r = document.createRange(); r.selectNodeContents(el);
     const s = getSelection(); s.removeAllRanges(); s.addRange(r); $("said").textContent = "Seleccionada: cópiala con Ctrl o Cmd + C"; };
-  try { navigator.clipboard.writeText(current).then(() => { $("said").textContent = "Copiada. Pégala y después copia otra cosa para no dejarla en el portapapeles."; sugerirFav(); }, fallback); } catch(e){ fallback(); }
+  try { navigator.clipboard.writeText(texto).then(() => { $("said").textContent = "Copiada. Pégala y después copia otra cosa para no dejarla en el portapapeles."; sugerirFav(); }, fallback); } catch(e){ fallback(); }
 });
 $("dic-n2").textContent = WORDS.length.toLocaleString("es");
 $("sym-list").textContent = SETS.sym.join(" ");
