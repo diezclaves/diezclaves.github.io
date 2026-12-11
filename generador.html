@@ -247,7 +247,7 @@ details summary::-webkit-details-marker{display:none}
       <input type="checkbox" id="p-cap" checked>
     </div>
     <div class="row">
-      <label for="p-num">Cifras al final<small>0 para no añadir ninguna.</small></label>
+      <label for="p-num">Cifras al final<small>Van juntas, pegadas al principio o al final de una palabra al azar. 0 para no añadir ninguna.</small></label>
       <div class="ctl"><input type="range" id="p-num" min="0" max="8" value="2"><output id="p-num-o">2</output></div>
     </div>
     <div class="row">
@@ -293,7 +293,7 @@ details summary::-webkit-details-marker{display:none}
       <div class="ctl"><input type="range" id="g-k" min="1" max="12" value="12"><output id="g-k-o">todas</output></div>
     </div>
     <div class="row">
-      <label for="g-num">Cifras al final<small>0 para no añadir ninguna.</small></label>
+      <label for="g-num">Cifras al final<small>Van juntas, pegadas al principio o al final de una palabra al azar. 0 para no añadir ninguna.</small></label>
       <div class="ctl"><input type="range" id="g-num" min="0" max="8" value="0"><output id="g-num-o">0</output></div>
     </div>
     <div class="row"><label for="g-sym">Añadir un símbolo</label><input type="checkbox" id="g-sym"></div>
@@ -308,7 +308,7 @@ details summary::-webkit-details-marker{display:none}
     <h3>Los cuatro tipos de clave</h3>
     <dl class="tipos" id="tipos">
       <div data-modo="frase"><dt>Frase de palabras</dt><dd id="d-frase">Varias palabras del diccionario, sorteadas y separadas por espacios, sin nada más. Es la más fácil de recordar para su fuerza: úsala para la clave maestra de tu gestor o para lo que tengas que escribir de memoria.</dd></div>
-      <div data-modo="palabras"><dt>Contraseña de palabras</dt><dd id="d-palabras">Menos palabras, unidas con un guion, con mayúscula inicial y, si quieres, cifras y un símbolo. Sirve en las webs que exigen mayúsculas, números y símbolos, y todavía se puede leer y teclear.</dd></div>
+      <div data-modo="palabras"><dt>Contraseña de palabras</dt><dd id="d-palabras">Menos palabras, unidas con un guion, con mayúscula inicial y, si quieres, cifras pegadas a una palabra al azar y un símbolo. Sirve en las webs que exigen mayúsculas, números y símbolos, y todavía se puede leer y teclear.</dd></div>
       <div data-modo="letras"><dt>Contraseña de caracteres</dt><dd id="d-letras">Letras, números y símbolos sorteados uno a uno, con ñ y tildes si quieres. Es la más corta para la misma fuerza, pero no hay quien la recuerde: guárdala en el gestor.</dd></div>
       <div data-modo="gamberro"><dt>Modo gamberro</dt><dd id="d-gamberro">Como la contraseña de palabras, pero con palabrotas e insultos de andar por casa de todo el mundo hispanohablante: todas las palabras o solo alguna, mezclada con las del diccionario. Para reírte un rato: cuantas más palabrotas, más palabras hacen falta para la misma fuerza.</dd></div>
     </dl>
@@ -435,6 +435,19 @@ function genFrase(n, ascii, falt){ // n palabras al azar, de 4 a 10 letras
 let _gamb = null;
 function poolG(ascii){ return ascii ? (_gamb || (_gamb = sinEnie(GAMB))) : GAMB; }
 const cifras = d => Array.from({length:d}, () => randInt(10)).join("");
+// las cifras van pegadas al principio o al final de una palabra al azar; el símbolo, al final de la última
+const huecos = (n, sep) => sep ? 2*n : n + 1; // sin separador, el final de una palabra es el principio de la siguiente
+function colocar(parts, num, sym, es, sep){
+  if (num){
+    const d = cifras(num), p = randInt(huecos(parts.length, sep));
+    if (sep){ const i = p >> 1; parts[i] = p & 1 ? parts[i] + d : d + parts[i]; }
+    else if (p < parts.length) parts[p] = d + parts[p];
+    else parts[parts.length-1] += d;
+  }
+  if (sym) parts[parts.length-1] += pick(symSet(es));
+  return parts;
+}
+const bitsHueco = (n, num, sep) => num ? Math.log2(huecos(n, sep)) : 0;
 function genGamberro(n, k, ascii, es, num, sym){ // n palabras, k de ellas palabrotas en posiciones al azar
   const G = poolG(ascii), W = poolFrase(ascii);
   k = Math.max(1, Math.min(k, n));
@@ -442,13 +455,12 @@ function genGamberro(n, k, ascii, es, num, sym){ // n palabras, k de ellas palab
   for (let i=n-1;i>0;i--){ const j = randInt(i+1); [pos[i],pos[j]] = [pos[j],pos[i]]; } // mezcla sin sesgo
   const malas = new Set(pos.slice(0, k));
   const parts = Array.from({length:n}, (_, i) => { const w = pick(malas.has(i) ? G : W); return w[0].toLocaleUpperCase("es") + w.slice(1); });
-  const extra = cifras(num) + (sym ? pick(symSet(es)) : "");
-  if (extra) parts.push(extra);
+  colocar(parts, num, sym, es, "-");
   return { text: parts.join("-"), bits: bitsGamberro(n, k, ascii, es, num, sym) };
 }
 function bitsGamberro(n, k, ascii, es, num, sym){ // posiciones de las palabrotas + cada palabra de su lista + cifras y símbolo si se piden
   k = Math.max(1, Math.min(k, n));
-  return log2comb(n, k) + k*Math.log2(poolG(ascii).length) + (n-k)*Math.log2(poolFrase(ascii).length) + bitsExtra(num, sym, es);
+  return log2comb(n, k) + k*Math.log2(poolG(ascii).length) + (n-k)*Math.log2(poolFrase(ascii).length) + bitsExtra(num, sym, es) + bitsHueco(n, num, "-");
 }
 function poolPalabras(o){
   return base(o.ascii).filter(w => w.length >= o.lmin && w.length <= o.lmax);
@@ -471,11 +483,9 @@ function genPalabras(o){
     if (o.cap) w = w[0].toLocaleUpperCase("es") + w.slice(1);
     parts.push(w);
   }
-  const extra = [];
-  if (o.num) extra.push(cifras(o.num));
-  if (o.sym) extra.push(pick(symSet(o.es)));
-  bits += bitsExtra(o.num, o.sym, o.es);
-  return { text: parts.concat(extra.length ? [extra.join("")] : []).join(o.sep), bits };
+  colocar(parts, o.num, o.sym, o.es, o.sep);
+  bits += bitsExtra(o.num, o.sym, o.es) + bitsHueco(o.n, o.num, o.sep);
+  return { text: parts.join(o.sep), bits };
 }
 function log2comb(n,k){ let s = 0; for (let i=1;i<=k;i++) s += Math.log2((n-k+i)/i); return s; }
 function genLetras(o){
@@ -677,7 +687,7 @@ function recomendar(){
   rec("p-max", o.lmax >= 8, "El rango es amplio.", "8 o más, para que el sorteo no se quede pequeño.");
   rec("p-sep", null, "No cambia la fuerza. El guion es el que menos problemas da al teclear.");
   rec("p-cap", o.cap, "No suma bits, pero muchos servicios la exigen.", "actívala; no suma bits, pero muchos servicios exigen una mayúscula.");
-  rec("p-num", o.num > 0, "Cada cifra suma 3,3 bits. Con una ya cumples el requisito habitual.", "1 o más; cada cifra suma 3,3 bits y muchos servicios piden un número.");
+  rec("p-num", o.num > 0, "Cada cifra suma 3,3 bits, y su sitio al azar suma algo más. Con una ya cumples el requisito habitual.", "1 o más; cada cifra suma 3,3 bits y muchos servicios piden un número.");
   rec("p-sym", o.sym, "Suma " + bitsSym + " bits." + (o.es ? " Si un servicio rechaza ¿ ¡ € º ª, genera otra." : ""), "actívalo; suma " + bitsSym + " bits y muchos servicios piden un símbolo.");
   rec("p-leet", o.leet === "no", "Una palabra más protege más que el leet.", "no. Suma poco y cuesta teclearla; mejor añade una palabra.");
   // contraseña de caracteres
@@ -706,7 +716,7 @@ function recomendar(){
     ng <= gnMax ? ng + " o más para llegar a muy fuerte con estas palabrotas." : "pon menos palabrotas; con todas no llega a muy fuerte.");
   rec("g-k", null, "Cada palabrota que cambias por una palabra del diccionario suma unos " +
     (Math.log2(poolFrase(gA).length) - Math.log2(poolG(gA).length)).toLocaleString("es", { maximumFractionDigits: 0 }) + " bits.");
-  rec("g-num", null, "Cada cifra suma 3,3 bits. Ponlas si el servicio pide un número.");
+  rec("g-num", null, "Cada cifra suma 3,3 bits, y su sitio al azar suma algo más. Ponlas si el servicio pide un número.");
   rec("g-sym", null, "Suma " + Math.log2(symSet(gS).length).toLocaleString("es", { maximumFractionDigits: 1 }) + " bits. Actívalo si el servicio pide un símbolo.");
 }
 $("regen").addEventListener("click", generate);
