@@ -261,9 +261,11 @@ details summary::-webkit-details-marker{display:none}
     <div class="row"><label for="p-tildes">Añadir tildes y ñ<small>Escribe las palabras como en el diccionario: «año», «canción».</small></label><input type="checkbox" id="p-tildes"></div>
     <div class="row"><label for="p-simb">Añadir símbolos del español<small>¿ ¡ € º ª</small></label><input type="checkbox" id="p-simb"></div>
     <div class="row">
-      <label for="p-leet">Código leet (1337)<small>a→4 · e→3 · i→1 · o→0 · s→5 · t→7. Las vocales con tilde no se tocan.</small></label>
+      <label for="p-leet">Código leet (1337)<small>Solo vocales: a→4 · e→3 · i→1 · o→0. Completo, además: s→5 · t→7 · b→8 · g→6 · z→2. Las vocales con tilde no se tocan.</small></label>
       <select id="p-leet">
-        <option value="no">no</option><option value="azar">al azar, letra a letra</option><option value="todo">todas las letras</option>
+        <option value="no">no</option>
+        <option value="voc-azar">solo vocales, al azar</option><option value="voc-todo">solo vocales, todas</option>
+        <option value="all-azar">completo, al azar</option><option value="all-todo">completo, todas</option>
       </select>
     </div>
   </section>
@@ -366,7 +368,7 @@ details summary::-webkit-details-marker{display:none}
       <li><strong>Recomendaciones.</strong> El texto bajo cada control dice si ese ajuste está en su punto óptimo o qué cambiar. Apuntan a muy fuerte (100 bits) sin hacer la clave más incómoda de lo necesario.</li>
       <li><strong>Niveles.</strong> Débil hasta 50 bits, aceptable hasta 70, fuerte hasta 100, muy fuerte hasta 128, extrema hasta 256 y poscuántica a partir de ahí, cuando ni reduciendo los bits a la mitad baja de 128. La barra se llena a los 256. Los botones de ajuste cambian solo la longitud, al mínimo que alcanza el nivel con el resto de opciones como estén.</li>
       <li><strong>Las faltas de ortografía aportan poco.</strong> Que el diccionario sea público no significa que la frase salga tal cual de él: con esta opción, cada b o v, cada g o j ante e o i, y la h inicial se cambian a cara o cruz. Pero un atacante que conozca el método prueba también esas variantes, así que cada letra que puede cambiar suma solo 1 bit. Una palabra de unas 8 letras gana 1 o 2 bits; una palabra más suma unos 16. Los botones de ajuste no cuentan estos bits, para no quedarse cortos.</li>
-      <li><strong>El leet aporta poco.</strong> Aplicado a todas las letras no suma ningún bit, porque es una regla fija. Al azar suma un bit por cada letra que se puede cambiar.</li>
+      <li><strong>El leet aporta poco.</strong> Aplicado a todas las letras no suma ningún bit, porque es una regla fija. Al azar suma un bit por cada letra que se puede cambiar: el completo cambia más letras y suma algo más que el de solo vocales.</li>
       <li><strong>No todos los servicios aceptan ñ, tildes o ¿ ¡.</strong> Algunos las rechazan y otros las guardan mal. Prueba a cerrar sesión y volver a entrar antes de fiarte de una contraseña con estos caracteres.</li>
       <li><strong>Piensa en el teclado.</strong> En un teclado extranjero o en una consola, escribir ü o ¿ puede ser incómodo. Para esos casos, la contraseña de palabras sin símbolos es más llevadera.</li>
       <li><strong>Los bits cuentan lo aleatorio, no lo que parece complejo.</strong> La mayúscula inicial fija no suma; las mayúsculas al azar sí, tanto como formas hay de repartirlas entre las letras; lo que suma es el tamaño del sorteo de cada palabra.</li>
@@ -407,7 +409,8 @@ const AMBIGUOS = "lIO01";
 function setDe(k, o){ return o.amb ? SETS[k].filter(c => !AMBIGUOS.includes(c)) : SETS[k]; }
 const ESP_LET = "ñÑáéíóúüÁÉÍÓÚÜ".split(""), ESP_SYM = "¿¡€ºª".split("");
 const espSet = (tildes, simb) => (tildes ? ESP_LET : []).concat(simb ? ESP_SYM : []);
-const LEET = { a:"4", e:"3", i:"1", o:"0", s:"5", t:"7" };
+const LEET_VOC = { a:"4", e:"3", i:"1", o:"0" };
+const LEET_ALL = { ...LEET_VOC, s:"5", t:"7", b:"8", g:"6", z:"2" };
 function randInt(n){ // entero uniforme en [0,n) sin sesgo
   const lim = Math.floor(0x100000000 / n) * n, b = new Uint32Array(1);
   do { crypto.getRandomValues(b); } while (b[0] >= lim);
@@ -477,10 +480,11 @@ function genPalabras(o){
     let w = pick(list);
     if (o.faltas){ const f = faltas(w); w = f.w; bits += f.bits; }
     if (o.leet !== "no"){
+      const L = o.leet.startsWith("voc") ? LEET_VOC : LEET_ALL, todo = o.leet.endsWith("todo");
       w = Array.from(w, ch => {
-        if (!LEET[ch]) return ch;
-        if (o.leet === "todo") return LEET[ch];
-        bits += 1; return randInt(2) ? LEET[ch] : ch;
+        if (!L[ch]) return ch;
+        if (todo) return L[ch];
+        bits += 1; return randInt(2) ? L[ch] : ch;
       }).join("");
     }
     if (o.cap === "ini") w = w[0].toLocaleUpperCase("es") + w.slice(1);
@@ -623,6 +627,7 @@ function optsLetras(){
 function ajustar(nivel){
   const t = NIVEL[nivel], clamp = (el, v) => { el.value = Math.max(+el.min, Math.min(+el.max, v)); };
   ajustarModo(mode, t);
+  compartir({ frase:"f-n", palabras:"p-n", gamberro:"g-n" }[mode]);
   syncRanges(); generate();
   $("said").textContent = lastBits >= t ? (nivel === "muy" ? "Ajustada a muy fuerte" : "Ajustada a fuerte")
     : "Con estas opciones no llega: amplía el rango de letras o los tipos de carácter";
@@ -660,10 +665,17 @@ function syncRanges(changed){
   ["f-n","p-n","p-min","p-max","p-num","l-n","l-esp","g-n","g-k","g-num"].forEach(id => $(id+"-o").textContent = $(id).value);
   if (+gk.value >= +gn.value) $("g-k-o").textContent = "todas";
 }
-["f-n","p-n","p-min","p-max","p-num","l-n","l-esp","g-n","g-k","g-num"].forEach(id => $(id).addEventListener("input", () => { syncRanges(id); generate(); }));
-["p-sep","p-leet","p-cap","p-sym","g-sym","l-min","l-may","l-num","l-sym","l-amb"].forEach(id => $(id).addEventListener("change", generate));
+// lo que significa lo mismo en varios tipos de clave se mantiene al cambiar de pestaña
+const COMPARTIDOS = [["f-n","p-n","g-n"], ["p-num","g-num"]];
+function compartir(id){
+  const g = COMPARTIDOS.find(g => g.includes(id)); if (!g) return;
+  g.forEach(o => { if (o !== id){ const el = $(o); el.value = Math.max(+el.min, Math.min(+el.max, +$(id).value)); } });
+}
+["f-n","p-n","p-min","p-max","p-num","l-n","l-esp","g-n","g-k","g-num"].forEach(id => $(id).addEventListener("input", () => {
+  compartir(id); syncRanges(id); if (id !== "g-n" && COMPARTIDOS[0].includes(id)) syncRanges("g-n"); generate(); }));
+["p-sep","p-leet","p-cap","l-min","l-may","l-num","l-sym","l-amb"].forEach(id => $(id).addEventListener("change", generate));
 // «Añadir tildes y ñ» y «Añadir símbolos del español» son preferencias únicas: marcarlas en un tipo de clave las marca en todos
-[["f-tildes","p-tildes","l-tildes","g-tildes"], ["p-simb","l-simb","g-simb"], ["f-faltas","p-faltas"]].forEach(grupo =>
+[["f-tildes","p-tildes","l-tildes","g-tildes"], ["p-simb","l-simb","g-simb"], ["f-faltas","p-faltas"], ["p-sym","g-sym"]].forEach(grupo =>
   grupo.forEach(id => $(id).addEventListener("change", () => { grupo.forEach(o => { $(o).checked = $(id).checked; }); syncEsp(); generate(); })));
 function syncEsp(){ // la lista de caracteres propios sigue a las dos casillas
   const set = espSet($("l-tildes").checked, $("l-simb").checked);
